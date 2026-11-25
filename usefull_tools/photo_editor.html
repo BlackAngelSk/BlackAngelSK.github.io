@@ -278,7 +278,7 @@
             <input id="tplImportFile" type="file" accept="application/json,.json" hidden />
           </div>
           <input id="tplSearch" type="text" placeholder="Search templates…" />
-          <label class="chk"><input id="tplApplySize" type="checkbox" /> Resize canvas to template size</label>
+          <label class="chk" title="When on, using a template resizes the canvas to the template size and fits your photo to it"><input id="tplApplySize" type="checkbox" checked /> Resize canvas to template size</label>
           <div class="tpl-sec"><span>My templates</span><span class="badge" id="tplUserCount">0</span></div>
           <div class="tpl-grid" id="tplUserGrid"></div>
           <div class="tpl-sec"><span>Built-in</span><span class="badge" id="tplBuiltinCount">0</span></div>
@@ -1914,7 +1914,7 @@
     // TEMPLATES
     // ============================================================
     const TEMPLATES_KEY = 'photoEditorTemplates.v1';
-    const TPL_SIZE_PREF_KEY = 'photoEditorTplApplySize';
+    const TPL_SIZE_PREF_KEY = 'photoEditorTplApplySize.v2';
     const LEGACY_MIGRATED_KEY = 'photoEditorTemplates.migrated';
     let userTemplates = {};
 
@@ -2048,7 +2048,7 @@
         const raw = JSON.parse(localStorage.getItem(TEMPLATES_KEY) || '{}');
         userTemplates = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
       } catch (_) { userTemplates = {}; }
-      try { tplApplySize.checked = localStorage.getItem(TPL_SIZE_PREF_KEY) === '1'; } catch (_) {}
+      try { tplApplySize.checked = localStorage.getItem(TPL_SIZE_PREF_KEY) !== '0'; } catch (_) {}
     }
 
     function persistUserTemplates() {
@@ -2266,6 +2266,22 @@
       return c.toDataURL('image/png');
     }
 
+    // New base for a template: template size + background, current photo cover-fitted
+    function composeTemplateCanvas(w, h, bg) {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w));
+      c.height = Math.max(1, Math.round(h));
+      const g = c.getContext('2d');
+      if (bg) { g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); }
+      if (hasImage && img.naturalWidth && img.naturalHeight) {
+        const scale = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        g.drawImage(img, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+      }
+      return c.toDataURL('image/png');
+    }
+
     function loadMainImagePromise(dataUrl) {
       return new Promise(resolve => loadMainImageFromDataUrl(dataUrl, resolve));
     }
@@ -2282,10 +2298,12 @@
         || tplBuiltinGrid?.querySelector(`.tpl-card[data-tpl-id="${tpl.id}"]`);
       if (card) card.classList.add('is-busy');
       const before = hasImage ? getStateSnapshot() : null;
+      let resizedTo = null;
       try {
         if (tplW && tplH && (tplApplySize.checked || !hasImage)) {
-          await loadMainImagePromise(createBlankCanvasDataUrl(tplW, tplH, tpl.canvas.bg || null));
+          await loadMainImagePromise(composeTemplateCanvas(tplW, tplH, tpl.canvas.bg || null));
           canvasBgColor = tpl.canvas.bg || null;
+          resizedTo = `${tplW}×${tplH}`;
           // Loading a new base wipes history — keep the previous look undoable
           if (before) { history = [before]; historyIndex = 0; refreshHistoryButtons(); }
         }
@@ -2352,7 +2370,7 @@
         redraw();
         pushHistory();
         scheduleAutoSave();
-        showToast(`Template applied: ${tpl.name}`, 'success');
+        showToast(`Template applied: ${tpl.name}${resizedTo ? ' · canvas ' + resizedTo : ''}`, 'success');
       } catch (err) {
         showToast('Template failed: ' + (err?.message || err), 'error');
       } finally {
