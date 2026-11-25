@@ -27,7 +27,7 @@
 
     /* Panel */
     .panel,.canvas-box { background:var(--panel-bg); border:1px solid var(--border); border-radius:14px; box-shadow:0 12px 40px var(--card-shadow); backdrop-filter:blur(5px); }
-    .panel { padding:12px; display:flex; flex-direction:column; gap:2px; max-height:calc(100vh - 40px); overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--scrollbar-thumb) transparent; }
+    .panel { padding:10px; display:flex; flex-direction:column; gap:0; height:calc(100vh - 40px); max-height:calc(100vh - 40px); overflow:hidden; }
     .panel::-webkit-scrollbar { width:6px; }
     .panel::-webkit-scrollbar-thumb { background:var(--scrollbar-thumb); border-radius:3px; }
     .panel-header { padding:8px 8px 10px; display:flex; align-items:center; gap:10px; }
@@ -55,9 +55,8 @@
     .group-header .icon { font-size:1rem; width:20px; text-align:center; flex-shrink:0; }
     .group-header .arrow { margin-left:auto; font-size:.65rem; color:var(--muted); transition:transform .2s; }
     .group.collapsed .group-header .arrow { transform:rotate(-90deg); }
-    .group-body { padding:2px 10px 8px; display:flex; flex-direction:column; gap:6px; }
-    .group-body { max-height:2000px; opacity:1; transition:max-height .35s ease, opacity .25s ease, padding .25s ease; overflow:hidden; }
-    .group.collapsed .group-body { max-height:0; padding:0 10px; opacity:0; }
+    .group-body { padding:2px 10px 8px; display:flex; flex-direction:column; gap:6px; overflow:hidden; opacity:1; transition:max-height .3s ease, opacity .22s ease, padding .25s ease; }
+    .group.collapsed .group-body { padding-top:0; padding-bottom:0; opacity:0; }
     .group.collapsed { padding-bottom:0; }
 
     /* Labels & inputs */
@@ -95,9 +94,9 @@
     .status.error { color:#fca5a5; }
 
     /* Canvas */
-    .canvas-box { position:relative; padding:12px; display:flex; align-items:center; justify-content:center; min-height:calc(100vh - 40px); overflow:auto; transition:border-color .18s, box-shadow .18s, background-color .18s; }
+    .canvas-box { position:relative; padding:0; display:flex; flex-direction:column; min-height:calc(100vh - 40px); overflow:hidden; transition:border-color .18s, box-shadow .18s, background-color .18s; }
     .canvas-box.drag-over { border-color:#60a5fa; box-shadow:0 0 0 2px rgba(96,165,250,.35), 0 12px 40px rgba(0,0,0,.3); background:rgba(15,23,42,.97); }
-    canvas { max-width:100%; max-height:calc(100vh - 64px); border-radius:10px; background:var(--input-bg); border:1px solid var(--input-border); touch-action:none; }
+    canvas { max-width:100%; max-height:calc(100vh - 64px); border-radius:10px; background:var(--input-bg); border:1px solid var(--input-border); touch-action:none; display:block; }
     canvas.zoomed { max-width:none; max-height:none; }
     .drop-hint { position:absolute; left:50%; bottom:20px; transform:translateX(-50%); padding:7px 14px; border:1px dashed rgba(148,163,184,.35); border-radius:999px; background:rgba(2,6,23,.85); color:#94a3b8; font-size:.78rem; pointer-events:none; opacity:.9; transition:opacity .18s, border-color .18s, color .18s; }
     .canvas-box.drag-over .drop-hint { color:#dbeafe; border-color:rgba(96,165,250,.9); }
@@ -116,9 +115,9 @@
     .modal-content kbd { background:#0f172a; border:1px solid #334155; border-radius:5px; padding:2px 7px; font-size:.78rem; font-family:inherit; color:#93c5fd; }
 
     /* Toast notifications */
-    .toast-container { position:fixed; top:16px; right:16px; z-index:99999; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
-    .toast { padding:10px 18px; border-radius:10px; font-size:.82rem; font-weight:600; color:#fff; background:rgba(15,23,42,.95); border:1px solid #334155; box-shadow:0 8px 24px rgba(0,0,0,.4); backdrop-filter:blur(8px); pointer-events:auto; opacity:0; transform:translateX(40px); transition:opacity .3s,transform .3s; max-width:340px; }
-    .toast.show { opacity:1; transform:translateX(0); }
+    .toast-container { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:99999; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+    .toast { padding:10px 18px; border-radius:10px; font-size:.82rem; font-weight:600; color:#fff; background:rgba(15,23,42,.95); border:1px solid #334155; box-shadow:0 8px 24px rgba(0,0,0,.4); backdrop-filter:blur(8px); pointer-events:auto; opacity:0; transform:translateY(14px); transition:opacity .3s,transform .3s; max-width:340px; }
+    .toast.show { opacity:1; transform:translateY(0); }
     .toast.success { border-color:#22c55e; background:rgba(5,45,20,.92); }
     .toast.error { border-color:#ef4444; background:rgba(45,5,5,.92); }
     .toast.info { border-color:#60a5fa; background:rgba(5,20,45,.92); }
@@ -138,10 +137,10 @@
     .layer-vis-btn.hidden-layer { opacity:.3; }
 
     /* Canvas info bar */
-    .canvas-info-bar { position:absolute; top:12px; left:12px; right:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 12px; background:rgba(2,6,23,.75); border:1px solid rgba(31,41,55,.6); border-radius:8px; font-size:.72rem; color:#94a3b8; backdrop-filter:blur(6px); pointer-events:none; opacity:0; transition:opacity .3s; z-index:5; }
+    .canvas-info-bar { display:flex; align-items:center; gap:8px; padding:4px 8px; font-size:.7rem; color:var(--muted); pointer-events:none; opacity:0; transition:opacity .3s; white-space:nowrap; overflow:hidden; }
     .canvas-info-bar.visible { opacity:1; }
     .canvas-info-bar span { white-space:nowrap; }
-    .canvas-info-bar .sep { width:1px; height:12px; background:#374151; flex-shrink:0; }
+    .canvas-info-bar .sep { width:1px; height:11px; background:var(--border); flex-shrink:0; }
 
     /* Built-in presets */
     .preset-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:6px; }
@@ -189,175 +188,390 @@
     .ctx-submenu { position:absolute; left:100%; top:-5px; min-width:170px; background:rgba(15,23,42,.97); border:1px solid #334155; border-radius:10px; padding:5px 0; box-shadow:0 8px 30px rgba(0,0,0,.5); display:none; }
     .ctx-item:hover > .ctx-submenu { display:block; }
 
+    /* ============ v3: tabs, toolbar, templates ============ */
+    .panel-header .pro { font-size:.58rem; font-weight:800; letter-spacing:.5px; color:#0b1220; background:linear-gradient(135deg,#93c5fd,#60a5fa); padding:2px 5px; border-radius:5px; vertical-align:middle; }
+    .panel-header #themeSelect { margin-left:auto; width:auto; min-width:92px; padding:3px 6px; font-size:.7rem; border-radius:6px; }
+
+    .tabbar { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:0 0 8px; border-bottom:1px solid var(--border); margin-bottom:8px; }
+    .tab-btn { display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 2px; border-radius:9px; border:1px solid transparent; background:transparent; color:var(--muted); font-weight:600; font-size:.62rem; cursor:pointer; transition:background .15s,color .15s,border-color .15s; }
+    .tab-btn .ti { font-size:1rem; line-height:1; }
+    .tab-btn:hover { background:var(--hover); color:var(--text); }
+    .tab-btn.is-active { background:rgba(96,165,250,.14); border-color:rgba(96,165,250,.45); color:var(--text); }
+
+    .tabpanes { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--scrollbar-thumb) transparent; padding-right:2px; }
+    .tabpanes::-webkit-scrollbar { width:6px; }
+    .tabpanes::-webkit-scrollbar-thumb { background:var(--scrollbar-thumb); border-radius:3px; }
+    .tabpane { display:none; flex-direction:column; gap:2px; }
+    .tabpane.is-active { display:flex; }
+
+    .panel-footer { border-top:1px solid var(--border); padding:8px 0 0; margin-top:6px; display:flex; flex-direction:column; gap:6px; }
+    .panel-footer .status { margin:0; min-height:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+    /* Canvas toolbar */
+    .canvas-toolbar { display:flex; align-items:center; gap:3px; padding:7px 9px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .tb-btn { background:transparent; border:1px solid transparent; color:var(--text); border-radius:8px; padding:5px 9px; font-size:.76rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:background .15s,border-color .15s,opacity .15s; }
+    .tb-btn:hover { background:var(--hover); }
+    .tb-btn:disabled { opacity:.35; pointer-events:none; }
+    .tb-btn.primary { color:#0b1220; background:linear-gradient(135deg,#93c5fd,#60a5fa); border:none; font-weight:800; }
+    .tb-btn.is-active { border-color:rgba(96,165,250,.6); background:rgba(96,165,250,.15); color:#93c5fd; }
+    .tb-zoom { font-size:.72rem; color:var(--muted); min-width:42px; text-align:center; font-variant-numeric:tabular-nums; }
+    .tb-sep { width:1px; height:18px; background:var(--border); margin:0 3px; }
+    .tb-spacer { flex:1; }
+    .canvas-stage { position:relative; flex:1; min-height:0; display:flex; align-items:center; justify-content:center; overflow:auto; padding:14px; }
+    .canvas-stage canvas { max-height:calc(100vh - 150px); }
+    .canvas-stage .drop-hint { position:absolute; }
+
+    /* Templates */
+    .tpl-head { display:grid; grid-template-columns:1fr 38px; gap:6px; margin-bottom:8px; }
+    .tpl-new { padding:9px 10px; font-size:.8rem; }
+    .tpl-import { padding:9px 0; font-size:.9rem; }
+    #tplSearch { margin-bottom:8px; }
+    .chk { display:flex; align-items:center; gap:7px; font-size:.75rem; color:var(--muted); margin-bottom:10px; cursor:pointer; }
+    .tpl-sec { display:flex; align-items:center; gap:8px; font-size:.68rem; text-transform:uppercase; letter-spacing:.6px; font-weight:700; color:var(--muted); margin:10px 2px 6px; }
+    .tpl-sec .badge { background:var(--surface); color:var(--text); border-radius:6px; padding:1px 6px; font-size:.65rem; letter-spacing:0; }
+    .tpl-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .tpl-card { border:1px solid var(--border); border-radius:10px; background:var(--input-bg); overflow:hidden; transition:border-color .15s,transform .12s; display:flex; flex-direction:column; }
+    .tpl-card:hover { border-color:rgba(96,165,250,.6); transform:translateY(-1px); }
+    .tpl-thumb { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; background:#0b1220; }
+    .tpl-meta { padding:5px 7px 3px; display:flex; flex-direction:column; gap:1px; min-width:0; }
+    .tpl-name { font-size:.72rem; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tpl-size { font-size:.62rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+    .tpl-actions { display:flex; gap:2px; padding:0 4px 5px; }
+    .tpl-use { flex:1; padding:4px 6px; font-size:.68rem; border-radius:6px; }
+    .tpl-icon { background:transparent; border:1px solid transparent; color:var(--muted); padding:3px 4px; font-size:.7rem; border-radius:6px; cursor:pointer; }
+    .tpl-icon:hover { background:var(--hover); color:var(--text); }
+    .tpl-icon.danger:hover { color:#fca5a5; border-color:rgba(239,68,68,.5); }
+    .tpl-empty { grid-column:1/-1; font-size:.73rem; color:var(--muted); text-align:center; padding:14px 8px; border:1px dashed var(--border); border-radius:10px; line-height:1.5; }
+    .tpl-card.is-busy { opacity:.55; pointer-events:none; }
+    .name-modal-input { width:100%; margin-bottom:14px; }
+
     @media (max-width:1200px) { .wrap { grid-template-columns:360px 1fr; } .layers-panel { display:none; } }
-    @media (max-width:960px) { .wrap { grid-template-columns:1fr; } .canvas-box { min-height:50vh; } }
+    @media (max-width:960px) { .wrap { grid-template-columns:1fr; } .canvas-box { min-height:50vh; } .panel { height:auto; max-height:none; } .tabpanes { overflow:visible; } .canvas-stage canvas { max-height:60vh; } .tb-lbl { display:none; } .tpl-grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); } }
   </style>
 </head>
 <body>
   <div class="wrap">
     <aside class="panel">
-      <div class="panel-header"><h1>Photo Editor Pro</h1><span class="ver">v2.0</span><select id="themeSelect" style="margin-left:auto;width:auto;min-width:90px;padding:3px 6px;font-size:.7rem;border-radius:6px;"><option value="night">🌙 Night</option><option value="dark">⬛ Dark</option><option value="light">☀️ Light</option><option value="midnight">🔮 Midnight</option><option value="ocean">🌊 Ocean</option><option value="forest">🌲 Forest</option><option value="sunset">🌅 Sunset</option><option value="purple">💜 Purple</option></select></div>
-
-      <div id="modeSwitchGroup" class="group">
-        <div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">⚙️</span> Mode & Section <span class="arrow">▼</span></div>
-        <div class="group-body">
-          <div class="btn-row">
-            <button id="basicModeBtn" class="secondary is-active">Basic</button>
-            <button id="advancedModeBtn" class="secondary">Advanced</button>
-          </div>
-          <div class="btn-row-5" style="margin-top:8px;">
-            <button id="editAllBtn" class="secondary is-active">All</button>
-            <button id="editImageBtn" class="secondary">Image</button>
-            <button id="editWatermarkBtn" class="secondary">Text</button>
-            <button id="editGuidesBtn" class="secondary">Guides</button>
-            <button id="editExportBtn" class="secondary">Export</button>
-          </div>
-        </div>
+      <div class="panel-header">
+        <h1>Photo Editor <span class="pro">PRO</span></h1>
+        <span class="ver">v3.0</span>
+        <select id="themeSelect" title="Theme"><option value="night">🌙 Night</option><option value="dark">⬛ Dark</option><option value="light">☀️ Light</option><option value="midnight">🔮 Midnight</option><option value="ocean">🌊 Ocean</option><option value="forest">🌲 Forest</option><option value="sunset">🌅 Sunset</option><option value="purple">💜 Purple</option></select>
       </div>
 
-      <div class="group" data-section="image"><div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">📁</span> Image <span class="arrow">▼</span></div><div class="group-body">
-        <label for="upload">Choose image</label><input id="upload" type="file" accept="image/*" />
-        <div id="addMoreGroup" style="display:none;margin-top:8px;"><label for="addMoreImages">+ Add more images</label><input id="addMoreImages" type="file" accept="image/*" multiple /><p class="small" style="margin-top:4px;">They will be added as layers on the canvas.</p></div>
-        <button id="newThumbBtn" class="secondary" style="margin-top:8px;">YouTube 1280×720</button>
-        <div class="btn-row" style="margin-top:8px;"><button id="undoBtn" class="secondary" disabled>↩ Undo</button><button id="redoBtn" class="secondary" disabled>↪ Redo</button></div>
-      </div></div>
+      <nav class="tabbar" id="tabBar" role="tablist">
+        <button class="tab-btn is-active" data-tab="templates" role="tab"><span class="ti">🗂</span><span class="tl">Templates</span></button>
+        <button class="tab-btn" data-tab="image" role="tab"><span class="ti">🖼</span><span class="tl">Image</span></button>
+        <button class="tab-btn" data-tab="adjust" role="tab"><span class="ti">🎨</span><span class="tl">Adjust</span></button>
+        <button class="tab-btn" data-tab="text" role="tab"><span class="ti">✏️</span><span class="tl">Text</span></button>
+        <button class="tab-btn" data-tab="brand" role="tab"><span class="ti">🏷</span><span class="tl">Brand</span></button>
+        <button class="tab-btn" data-tab="tools" role="tab"><span class="ti">🛠</span><span class="tl">Tools</span></button>
+        <button class="tab-btn" data-tab="export" role="tab"><span class="ti">💾</span><span class="tl">Export</span></button>
+      </nav>
 
-      <div class="group" data-section="filters"><div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">🎨</span> Filters <span class="arrow">▼</span></div><div class="group-body">
-        <label>Brightness</label><div class="range-line"><input id="brightness" type="range" min="0" max="200" value="100" /><output id="brightnessOut">100%</output></div>
-        <label>Contrast</label><div class="range-line"><input id="contrast" type="range" min="0" max="200" value="100" /><output id="contrastOut">100%</output></div>
-        <label>Saturate</label><div class="range-line"><input id="saturate" type="range" min="0" max="200" value="100" /><output id="saturateOut">100%</output></div>
-        <label>Hue rotation</label><div class="range-line"><input id="hueRotate" type="range" min="0" max="360" value="0" /><output id="hueRotateOut">0°</output></div>
-        <label>Sepia</label><div class="range-line"><input id="sepia" type="range" min="0" max="100" value="0" /><output id="sepiaOut">0%</output></div>
-        <label>Grayscale</label><div class="range-line"><input id="grayscale" type="range" min="0" max="100" value="0" /><output id="grayscaleOut">0%</output></div>
-        <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><input id="invertColors" type="checkbox" /> Invert colors</label>
-        <label>Blur</label><div class="range-line"><input id="imgBlur" type="range" min="0" max="20" value="0" step="0.5" /><output id="imgBlurOut">0px</output></div>
-        <label>Sharpen</label><div class="range-line"><input id="sharpen" type="range" min="0" max="100" value="0" /><output id="sharpenOut">0%</output></div>
-        <label>Temperature</label><div class="range-line"><input id="temperature" type="range" min="-100" max="100" value="0" /><output id="temperatureOut">0</output></div>
-        <label>Tint</label><div class="range-line"><input id="tint" type="range" min="-100" max="100" value="0" /><output id="tintOut">0</output></div>
-        <label>Vignette</label><div class="range-line"><input id="vignette" type="range" min="0" max="100" value="0" /><output id="vignetteOut">0%</output></div>
-        <button id="autoEnhanceBtn" class="secondary" style="margin-top:4px;">✨ Auto Enhance</button>
-        <label style="margin-top:8px;font-weight:600;color:#cbd5e1;">Quick Presets</label>
-        <div class="preset-grid">
-          <div class="preset-btn" data-preset="auto" title="Auto enhance">✨ Auto</div>
-          <div class="preset-btn" data-preset="vintage" title="Warm sepia tones">🎞 Vintage</div>
-          <div class="preset-btn" data-preset="bw" title="Black & white high contrast">⬛ B&W</div>
-          <div class="preset-btn" data-preset="warm" title="Warm temperature boost">🌅 Warm</div>
-          <div class="preset-btn" data-preset="cool" title="Cool blue tones">❄️ Cool</div>
-          <div class="preset-btn" data-preset="dramatic" title="High contrast + vignette">🔥 Drama</div>
+      <div class="tabpanes" id="tabPanes">
+
+        <!-- ==================== TEMPLATES ==================== -->
+        <div class="tabpane is-active" data-pane="templates">
+          <div class="tpl-head">
+            <button id="tplNewBtn" class="tpl-new" title="Save the current look as a reusable template">＋ New template</button>
+            <button id="tplImportBtn" class="secondary tpl-import" title="Import template JSON">⤵</button>
+            <input id="tplImportFile" type="file" accept="application/json,.json" hidden />
+          </div>
+          <input id="tplSearch" type="text" placeholder="Search templates…" />
+          <label class="chk"><input id="tplApplySize" type="checkbox" /> Resize canvas to template size</label>
+          <div class="tpl-sec"><span>My templates</span><span class="badge" id="tplUserCount">0</span></div>
+          <div class="tpl-grid" id="tplUserGrid"></div>
+          <div class="tpl-sec"><span>Built-in</span><span class="badge" id="tplBuiltinCount">0</span></div>
+          <div class="tpl-grid" id="tplBuiltinGrid"></div>
+          <p class="small">A template stores filters, text layers, logo, guides and export settings. “New template” captures your current setup — including canvas size.</p>
         </div>
-      </div></div>
 
-      <div class="group" data-section="transform"><div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">🔄</span> Transform <span class="arrow">▼</span></div><div class="group-body">
-        <div class="btn-row"><button id="rotateCwBtn" class="secondary">↻ CW 90°</button><button id="rotateCcwBtn" class="secondary">↺ CCW 90°</button></div>
-        <div class="btn-row" style="margin-top:6px;"><button id="flipHBtn" class="secondary">⇔ Flip H</button><button id="flipVBtn" class="secondary">⇕ Flip V</button></div>
-      </div></div>
+        <!-- ==================== IMAGE ==================== -->
+        <div class="tabpane" data-pane="image">
+          <div class="group" data-section="image">
+            <div class="group-header" data-acc><span class="icon">📁</span> Source <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <label for="upload">Choose image</label>
+              <input id="upload" type="file" accept="image/*" />
+              <div id="addMoreGroup" style="display:none;margin-top:8px;">
+                <label for="addMoreImages">+ Add more images</label>
+                <input id="addMoreImages" type="file" accept="image/*" multiple />
+                <p class="small" style="margin-top:4px;">They will be added as layers on the canvas.</p>
+              </div>
+              <label style="margin-top:8px;">Blank canvas</label>
+              <div class="btn-row">
+                <button id="newThumbBtn" class="secondary">1280×720</button>
+                <button id="newSquareBtn" class="secondary">1080×1080</button>
+              </div>
+            </div>
+          </div>
 
-      <div class="group" data-section="canvas"><div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">📐</span> Canvas Size <span class="arrow">▼</span></div><div class="group-body">
-        <div class="inline-grid-2"><div><label for="resizeWidth">Width</label><input id="resizeWidth" type="number" min="1" placeholder="px" /></div><div><label for="resizeHeight">Height</label><input id="resizeHeight" type="number" min="1" placeholder="px" /></div></div>
-        <label style="display:flex;align-items:center;gap:8px;margin:6px 0;"><input id="resizeLockAspect" type="checkbox" checked /> Lock ratio</label>
-        <button id="applyResizeBtn" class="secondary">Apply resize</button>
-      </div></div>
+          <div class="group" data-section="canvas">
+            <div class="group-header" data-acc><span class="icon">📐</span> Canvas Size <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <div class="inline-grid-2">
+                <div><label for="resizeWidth">Width</label><input id="resizeWidth" type="number" min="1" placeholder="px" /></div>
+                <div><label for="resizeHeight">Height</label><input id="resizeHeight" type="number" min="1" placeholder="px" /></div>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;margin:6px 0;"><input id="resizeLockAspect" type="checkbox" checked /> Lock ratio</label>
+              <button id="applyResizeBtn" class="secondary">Apply resize</button>
+            </div>
+          </div>
 
-      <div class="group" data-section="text"><div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">✏️</span> Text Watermarks <span class="arrow">▼</span></div><div class="group-body">
-        <div class="btn-row" style="margin-bottom:6px;"><button id="addTextLayerBtn" class="secondary">+ Add text</button><button id="removeTextLayerBtn" class="warn" disabled>Remove</button></div>
-        <select id="textLayerSelect" size="3"></select>
-        <label for="watermarkText" style="margin-top:8px;">Text</label>
-        <input id="watermarkText" type="text" placeholder="napr. © BlackAngel" value="© BlackAngel" />
-        <label for="textPos" style="margin-top:8px;">Pozícia</label>
-        <select id="textPos"><option value="bottom-right">Dole vpravo</option><option value="bottom-left">Dole vľavo</option><option value="top-right">Hore vpravo</option><option value="top-left">Hore vľavo</option><option value="center">Stred</option><option value="custom">Vlastná</option></select>
-        <label for="fontFamily" style="margin-top:8px;">Font</label>
-        <select id="fontFamily"><option value="Arial, sans-serif">Arial</option><option value="Verdana, sans-serif">Verdana</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Georgia, serif">Georgia</option><option value="Times New Roman, serif">Times New Roman</option><option value="Courier New, monospace">Courier New</option></select>
-        <div class="inline-grid-2" style="margin-top:8px;"><button id="toggleBold" class="secondary">Bold</button><button id="toggleItalic" class="secondary">Italic</button></div>
-        <label for="textColor" style="margin-top:8px;">Farba</label><input id="textColor" type="color" value="#ffffff" />
-        <label style="margin-top:8px;">Opacity</label><div class="range-line"><input id="textOpacity" type="range" min="0" max="100" value="45" /><output id="textOpacityOut">45%</output></div>
-        <label>Size (px)</label><div class="range-line"><input id="textSize" type="number" min="1" max="9999" value="30" /><output id="textSizeOut">30px</output></div>
-        <label>Rotation</label><div class="range-line"><input id="textRotate" type="range" min="-180" max="180" value="0" /><output id="textRotateOut">0°</output></div>
-        <label for="textStrokeColor">Stroke farba</label><input id="textStrokeColor" type="color" value="#000000" />
-        <label style="margin-top:8px;">Stroke hrúbka</label><div class="range-line"><input id="textStrokeWidth" type="range" min="0" max="20" value="3" /><output id="textStrokeWidthOut">3px</output></div>
-        <label for="textShadowColor">Shadow farba</label><input id="textShadowColor" type="color" value="#000000" />
-        <label style="margin-top:8px;">Shadow blur</label><div class="range-line"><input id="textShadowBlur" type="range" min="0" max="50" value="8" /><output id="textShadowBlurOut">8</output></div>
-        <div class="inline-grid-2"><div><label for="textShadowX">Shadow X</label><input id="textShadowX" type="number" value="2" /></div><div><label for="textShadowY">Shadow Y</label><input id="textShadowY" type="number" value="2" /></div></div>
-        <label style="margin-top:10px;">Text BG box</label>
-        <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><input id="textBgEnabled" type="checkbox" /> Enable</label>
-        <label for="textBgColor">BG farba</label><input id="textBgColor" type="color" value="#000000" />
-        <label style="margin-top:8px;">BG opacity</label><div class="range-line"><input id="textBgOpacity" type="range" min="0" max="100" value="50" /><output id="textBgOpacityOut">50%</output></div>
-        <label>BG padding</label><div class="range-line"><input id="textBgPadding" type="range" min="0" max="50" value="8" /><output id="textBgPaddingOut">8px</output></div>
-      </div></div>
+          <div class="group" data-section="transform">
+            <div class="group-header" data-acc><span class="icon">🔄</span> Transform <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <div class="btn-row"><button id="rotateCwBtn" class="secondary">↻ CW 90°</button><button id="rotateCcwBtn" class="secondary">↺ CCW 90°</button></div>
+              <div class="btn-row" style="margin-top:6px;"><button id="flipHBtn" class="secondary">⇔ Flip H</button><button id="flipVBtn" class="secondary">⇕ Flip V</button></div>
+            </div>
+          </div>
 
-      <div class="group" data-section="logo"><div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">🖼️</span> Logo Watermark <span class="arrow">▼</span></div><div class="group-body">
-        <label for="logoUpload">Logo obrázok</label><input id="logoUpload" type="file" accept="image/*" />
-        <div class="btn-row" style="margin-top:8px;"><button id="removeLogoBtn" class="warn" disabled>Remove</button><button id="centerLogoBtn" class="secondary" disabled>Center</button></div>
-        <label style="margin-top:8px;">Opacity</label><div class="range-line"><input id="logoOpacity" type="range" min="0" max="100" value="60" /><output id="logoOpacityOut">60%</output></div>
-        <label>Scale</label><div class="range-line"><input id="logoScale" type="range" min="10" max="300" value="100" /><output id="logoScaleOut">100%</output></div>
-        <label>Rotation</label><div class="range-line"><input id="logoRotate" type="range" min="-180" max="180" value="0" /><output id="logoRotateOut">0°</output></div>
-      </div></div>
-
-
-      <div class="group" data-section="guides"><div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">🧭</span> Guides & Snap <span class="arrow">▼</span></div><div class="group-body">
-        <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><input id="showCenterGuides" type="checkbox" checked />Center lines</label>
-        <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><input id="showThirdsGuides" type="checkbox" />Thirds grid</label>
-        <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><input id="enableSnap" type="checkbox" checked />Snap to edges/center</label>
-        <label>Snap distance</label><div class="range-line"><input id="snapDistance" type="range" min="2" max="60" value="12" /><output id="snapDistanceOut">12px</output></div>
-        <label>Nudge target</label><select id="nudgeTarget"><option value="text">Text watermark</option><option value="logo">Logo watermark</option></select>
-        <p class="small">Arrows=1px, Shift+Arrows=10px</p>
-        <button id="watermarkEditBtn" class="secondary" style="margin-top:6px;" disabled>Watermark edit: OFF</button>
-        <p class="small" style="margin-top:4px;">Transform handles for move/scale/rotate</p>
-      </div></div>
-
-      <div class="group" data-section="drawing"><div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">🖌️</span> Drawing <span class="arrow">▼</span></div><div class="group-body">
-        <select id="drawToolMode"><option value="none">No draw tool</option><option value="brush">Freehand brush</option><option value="blurBrush">Blur brush</option><option value="pixelateBrush">Pixelate brush</option></select>
-        <label for="drawColor" style="margin-top:8px;">Color</label><input id="drawColor" type="color" value="#ff0000" />
-        <label style="margin-top:8px;">Size</label><div class="range-line"><input id="drawBrushSize" type="range" min="2" max="100" value="20" /><output id="drawBrushSizeOut">20px</output></div>
-        <label>Opacity</label><div class="range-line"><input id="drawBrushOpacity" type="range" min="1" max="100" value="100" /><output id="drawBrushOpacityOut">100%</output></div>
-        <div class="btn-row" style="margin-top:8px;"><button id="applyDrawBtn" class="secondary" disabled>Apply</button><button id="clearDrawBtn" class="warn" disabled>Clear</button></div>
-      </div></div>
-
-      <div class="group" data-section="tools"><div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">🔧</span> Tools <span class="arrow">▼</span></div><div class="group-body">
-        <div class="btn-row" style="margin-bottom:6px;"><button id="eyedropperBtn" class="secondary">💧 Eyedropper</button><button id="clipboardBtn" class="secondary" disabled>📋 Copy</button></div>
-        <div class="eyedropper-row"><span id="eyedropperSwatch" class="color-swatch" style="background:#000000;"></span><span id="eyedropperHex" class="small">#000000</span></div>
-        <label>Zoom</label><div class="range-line"><input id="zoomLevel" type="range" min="10" max="500" value="100" /><output id="zoomLevelOut">100%</output></div>
-        <button id="zoomResetBtn" class="secondary" style="margin-top:4px;">Reset zoom</button>
-        <button id="shortcutsBtn" class="secondary" style="margin-top:6px;">⌨ Shortcuts (?)</button>
-      </div></div>
-
-      <div class="group" data-section="crop"><div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">✂️</span> Crop <span class="arrow">▼</span></div><div class="group-body">
-        <div class="btn-row-3"><button id="cropModeBtn" class="secondary" disabled>Crop mode</button><button id="applyCropBtn" disabled>Apply</button><button id="cancelCropBtn" class="secondary" disabled>Cancel</button></div>
-        <label>Aspect ratio</label>
-        <div class="aspect-row">
-          <button class="aspect-btn secondary" data-ratio="free">Free</button>
-          <button class="aspect-btn secondary" data-ratio="1:1">1:1</button>
-          <button class="aspect-btn secondary" data-ratio="4:3">4:3</button>
-          <button class="aspect-btn secondary" data-ratio="16:9">16:9</button>
-          <button class="aspect-btn secondary" data-ratio="9:16">9:16</button>
-          <button class="aspect-btn secondary" data-ratio="3:2">3:2</button>
+          <div class="group" data-section="crop">
+            <div class="group-header" data-acc><span class="icon">✂️</span> Crop <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <div class="btn-row-3">
+                <button id="cropModeBtn" class="secondary" disabled>Crop mode</button>
+                <button id="applyCropBtn" disabled>Apply</button>
+                <button id="cancelCropBtn" class="secondary" disabled>Cancel</button>
+              </div>
+              <label style="margin-top:6px;">Aspect ratio</label>
+              <div class="aspect-row">
+                <button class="aspect-btn secondary" data-ratio="free">Free</button>
+                <button class="aspect-btn secondary" data-ratio="1:1">1:1</button>
+                <button class="aspect-btn secondary" data-ratio="4:3">4:3</button>
+                <button class="aspect-btn secondary" data-ratio="16:9">16:9</button>
+                <button class="aspect-btn secondary" data-ratio="9:16">9:16</button>
+                <button class="aspect-btn secondary" data-ratio="3:2">3:2</button>
+              </div>
+              <p class="small">Drag on canvas to select the crop area.</p>
+            </div>
+          </div>
         </div>
-        <p class="small">Drag on canvas to select crop area</p>
-      </div></div>
 
-      <div class="group" data-section="export"><div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">💾</span> Export <span class="arrow">▼</span></div><div class="group-body">
-        <label for="exportFilename">Filename</label><input id="exportFilename" type="text" value="edited-image" placeholder="filename" />
-        <select id="exportFormat" style="margin-top:8px;"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select>
-        <label style="margin-top:8px;">Quality</label><div class="range-line"><input id="exportQuality" type="range" min="1" max="100" value="92" /><output id="exportQualityOut">92%</output></div>
-      </div></div>
+        <!-- ==================== ADJUST ==================== -->
+        <div class="tabpane" data-pane="adjust">
+          <div class="group" data-section="filters">
+            <div class="group-header" data-acc><span class="icon">🎨</span> Light &amp; Color <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <label>Brightness</label><div class="range-line"><input id="brightness" type="range" min="0" max="200" value="100" /><output id="brightnessOut">100%</output></div>
+              <label>Contrast</label><div class="range-line"><input id="contrast" type="range" min="0" max="200" value="100" /><output id="contrastOut">100%</output></div>
+              <label>Saturate</label><div class="range-line"><input id="saturate" type="range" min="0" max="200" value="100" /><output id="saturateOut">100%</output></div>
+              <label>Temperature</label><div class="range-line"><input id="temperature" type="range" min="-100" max="100" value="0" /><output id="temperatureOut">0</output></div>
+              <label>Tint</label><div class="range-line"><input id="tint" type="range" min="-100" max="100" value="0" /><output id="tintOut">0</output></div>
+              <label>Hue rotation</label><div class="range-line"><input id="hueRotate" type="range" min="0" max="360" value="0" /><output id="hueRotateOut">0°</output></div>
+              <label>Vignette</label><div class="range-line"><input id="vignette" type="range" min="0" max="100" value="0" /><output id="vignetteOut">0%</output></div>
+            </div>
+          </div>
 
-      <div class="group" data-section="project"><div class="group-header" onclick="this.parentElement.classList.toggle('collapsed')"><span class="icon">💾</span> Project <span class="arrow">▼</span></div><div class="group-body">
-        <label>Auto-save</label>
+          <div class="group" data-section="filters">
+            <div class="group-header" data-acc><span class="icon">✨</span> Effects <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <label>Sepia</label><div class="range-line"><input id="sepia" type="range" min="0" max="100" value="0" /><output id="sepiaOut">0%</output></div>
+              <label>Grayscale</label><div class="range-line"><input id="grayscale" type="range" min="0" max="100" value="0" /><output id="grayscaleOut">0%</output></div>
+              <label>Blur</label><div class="range-line"><input id="imgBlur" type="range" min="0" max="20" value="0" step="0.5" /><output id="imgBlurOut">0px</output></div>
+              <label>Sharpen</label><div class="range-line"><input id="sharpen" type="range" min="0" max="100" value="0" /><output id="sharpenOut">0%</output></div>
+              <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><input id="invertColors" type="checkbox" /> Invert colors</label>
+            </div>
+          </div>
+
+          <div class="group" data-section="filters">
+            <div class="group-header" data-acc><span class="icon">⚡</span> Presets &amp; Auto <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <button id="autoEnhanceBtn" class="secondary">✨ Auto Enhance</button>
+              <div class="preset-grid">
+                <div class="preset-btn" data-preset="auto" title="Auto enhance">✨ Auto</div>
+                <div class="preset-btn" data-preset="vintage" title="Warm sepia tones">🎞 Vintage</div>
+                <div class="preset-btn" data-preset="bw" title="Black &amp; white high contrast">⬛ B&amp;W</div>
+                <div class="preset-btn" data-preset="warm" title="Warm temperature boost">🌅 Warm</div>
+                <div class="preset-btn" data-preset="cool" title="Cool blue tones">❄️ Cool</div>
+                <div class="preset-btn" data-preset="dramatic" title="High contrast + vignette">🔥 Drama</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TEXT ==================== -->
+        <div class="tabpane" data-pane="text">
+          <div class="group" data-section="text">
+            <div class="group-header" data-acc><span class="icon">✏️</span> Text Layers <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <div class="btn-row">
+                <button id="addTextLayerBtn" class="secondary">+ Add text</button>
+                <button id="removeTextLayerBtn" class="warn" disabled>Remove</button>
+              </div>
+              <select id="textLayerSelect" size="3"></select>
+              <p class="small">Double-click the canvas to type text directly. Drag to move, handles to scale/rotate.</p>
+            </div>
+          </div>
+
+          <div class="group" data-section="text">
+            <div class="group-header" data-acc><span class="icon">🔤</span> Typography <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <label for="watermarkText">Text</label>
+              <input id="watermarkText" type="text" placeholder="napr. © BlackAngel" value="© BlackAngel" />
+              <label for="textPos" style="margin-top:8px;">Pozícia</label>
+              <select id="textPos"><option value="bottom-right">Dole vpravo</option><option value="bottom-left">Dole vľavo</option><option value="top-right">Hore vpravo</option><option value="top-left">Hore vľavo</option><option value="center">Stred</option><option value="custom">Vlastná</option></select>
+              <label for="fontFamily" style="margin-top:8px;">Font</label>
+              <select id="fontFamily"><option value="Arial, sans-serif">Arial</option><option value="Verdana, sans-serif">Verdana</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Georgia, serif">Georgia</option><option value="Times New Roman, serif">Times New Roman</option><option value="Courier New, monospace">Courier New</option></select>
+              <div class="inline-grid-2" style="margin-top:8px;"><button id="toggleBold" class="secondary">Bold</button><button id="toggleItalic" class="secondary">Italic</button></div>
+              <label>Size (px)</label><div class="range-line"><input id="textSize" type="number" min="1" max="9999" value="30" /><output id="textSizeOut">30px</output></div>
+              <label>Rotation</label><div class="range-line"><input id="textRotate" type="range" min="-180" max="180" value="0" /><output id="textRotateOut">0°</output></div>
+            </div>
+          </div>
+
+          <div class="group" data-section="text">
+            <div class="group-header" data-acc><span class="icon">🎨</span> Color &amp; Outline <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <label for="textColor">Farba</label><input id="textColor" type="color" value="#ffffff" />
+              <label style="margin-top:8px;">Opacity</label><div class="range-line"><input id="textOpacity" type="range" min="0" max="100" value="45" /><output id="textOpacityOut">45%</output></div>
+              <label for="textStrokeColor">Stroke farba</label><input id="textStrokeColor" type="color" value="#000000" />
+              <label style="margin-top:8px;">Stroke hrúbka</label><div class="range-line"><input id="textStrokeWidth" type="range" min="0" max="20" value="3" /><output id="textStrokeWidthOut">3px</output></div>
+            </div>
+          </div>
+
+          <div class="group" data-section="text">
+            <div class="group-header" data-acc><span class="icon">🌑</span> Shadow <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <label for="textShadowColor">Shadow farba</label><input id="textShadowColor" type="color" value="#000000" />
+              <label style="margin-top:8px;">Shadow blur</label><div class="range-line"><input id="textShadowBlur" type="range" min="0" max="50" value="8" /><output id="textShadowBlurOut">8</output></div>
+              <div class="inline-grid-2"><div><label for="textShadowX">Shadow X</label><input id="textShadowX" type="number" value="2" /></div><div><label for="textShadowY">Shadow Y</label><input id="textShadowY" type="number" value="2" /></div></div>
+            </div>
+          </div>
+
+          <div class="group" data-section="text">
+            <div class="group-header" data-acc><span class="icon">🟦</span> Background Box <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><input id="textBgEnabled" type="checkbox" /> Enable</label>
+              <label for="textBgColor">BG farba</label><input id="textBgColor" type="color" value="#000000" />
+              <label style="margin-top:8px;">BG opacity</label><div class="range-line"><input id="textBgOpacity" type="range" min="0" max="100" value="50" /><output id="textBgOpacityOut">50%</output></div>
+              <label>BG padding</label><div class="range-line"><input id="textBgPadding" type="range" min="0" max="50" value="8" /><output id="textBgPaddingOut">8px</output></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== BRAND ==================== -->
+        <div class="tabpane" data-pane="brand">
+          <div class="group" data-section="logo">
+            <div class="group-header" data-acc><span class="icon">🖼️</span> Logo Watermark <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <label for="logoUpload">Logo obrázok</label><input id="logoUpload" type="file" accept="image/*" />
+              <div class="btn-row" style="margin-top:8px;"><button id="removeLogoBtn" class="warn" disabled>Remove</button><button id="centerLogoBtn" class="secondary" disabled>Center</button></div>
+              <label style="margin-top:8px;">Opacity</label><div class="range-line"><input id="logoOpacity" type="range" min="0" max="100" value="60" /><output id="logoOpacityOut">60%</output></div>
+              <label>Scale</label><div class="range-line"><input id="logoScale" type="range" min="10" max="300" value="100" /><output id="logoScaleOut">100%</output></div>
+              <label>Rotation</label><div class="range-line"><input id="logoRotate" type="range" min="-180" max="180" value="0" /><output id="logoRotateOut">0°</output></div>
+              <p class="small">Drag the logo on the canvas to place it. Save the whole look as a template to reuse it on every image.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TOOLS ==================== -->
+        <div class="tabpane" data-pane="tools">
+          <div class="group" data-section="guides">
+            <div class="group-header" data-acc><span class="icon">🧭</span> Guides &amp; Snap <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><input id="showCenterGuides" type="checkbox" checked />Center lines</label>
+              <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><input id="showThirdsGuides" type="checkbox" />Thirds grid</label>
+              <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><input id="enableSnap" type="checkbox" checked />Snap to edges/center</label>
+              <label>Snap distance</label><div class="range-line"><input id="snapDistance" type="range" min="2" max="60" value="12" /><output id="snapDistanceOut">12px</output></div>
+              <label>Nudge target</label><select id="nudgeTarget"><option value="text">Text watermark</option><option value="logo">Logo watermark</option></select>
+              <p class="small">Arrows = 1px, Shift+Arrows = 10px</p>
+            </div>
+          </div>
+
+          <div class="group" data-section="drawing">
+            <div class="group-header" data-acc><span class="icon">🖌️</span> Drawing <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <select id="drawToolMode"><option value="none">No draw tool</option><option value="brush">Freehand brush</option><option value="blurBrush">Blur brush</option><option value="pixelateBrush">Pixelate brush</option></select>
+              <label for="drawColor" style="margin-top:8px;">Color</label><input id="drawColor" type="color" value="#ff0000" />
+              <label style="margin-top:8px;">Size</label><div class="range-line"><input id="drawBrushSize" type="range" min="2" max="100" value="20" /><output id="drawBrushSizeOut">20px</output></div>
+              <label>Opacity</label><div class="range-line"><input id="drawBrushOpacity" type="range" min="1" max="100" value="100" /><output id="drawBrushOpacityOut">100%</output></div>
+              <div class="btn-row" style="margin-top:8px;"><button id="applyDrawBtn" class="secondary" disabled>Apply</button><button id="clearDrawBtn" class="warn" disabled>Clear</button></div>
+            </div>
+          </div>
+
+          <div class="group" data-section="tools">
+            <div class="group-header" data-acc><span class="icon">🔧</span> Inspect <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <div class="btn-row" style="margin-bottom:6px;"><button id="eyedropperBtn" class="secondary">💧 Eyedropper</button><button id="clipboardBtn" class="secondary" disabled>📋 Copy</button></div>
+              <div class="eyedropper-row"><span id="eyedropperSwatch" class="color-swatch" style="background:#000000;"></span><span id="eyedropperHex" class="small">#000000</span></div>
+              <label>Zoom</label><div class="range-line"><input id="zoomLevel" type="range" min="10" max="500" value="100" /><output id="zoomLevelOut">100%</output></div>
+              <button id="zoomResetBtn" class="secondary" style="margin-top:4px;">Reset zoom</button>
+              <button id="shortcutsBtn" class="secondary" style="margin-top:6px;">⌨ Shortcuts (?)</button>
+            </div>
+          </div>
+
+          <div class="group" data-section="tools">
+            <div class="group-header" data-acc><span class="icon">👁</span> Preview <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <label>Preview</label>
+              <select id="previewMode"><option value="edited">Edited</option><option value="original">Original</option><option value="split">Split</option></select>
+              <label style="margin-top:8px;">Split pozícia</label>
+              <div class="range-line"><input id="splitPos" type="range" min="0" max="100" value="50" /><output id="splitPosOut">50%</output></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== EXPORT ==================== -->
+        <div class="tabpane" data-pane="export">
+          <div class="group" data-section="export">
+            <div class="group-header" data-acc><span class="icon">💾</span> Export <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <label for="exportFilename">Filename</label><input id="exportFilename" type="text" value="edited-image" placeholder="filename" />
+              <select id="exportFormat" style="margin-top:8px;"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select>
+              <label style="margin-top:8px;">Quality</label><div class="range-line"><input id="exportQuality" type="range" min="1" max="100" value="92" /><output id="exportQualityOut">92%</output></div>
+              <p class="small">Ctrl+S exports with these settings.</p>
+            </div>
+          </div>
+
+          <div class="group" data-section="project">
+            <div class="group-header" data-acc><span class="icon">🗄</span> Project &amp; Auto-save <span class="arrow">▼</span></div>
+            <div class="group-body">
+              <p id="autosaveInfo" class="small">Auto-save keeps your last project in this browser.</p>
+              <div class="btn-row" style="margin-top:6px;">
+                <button id="restoreAutosaveBtn" class="secondary" disabled>Restore</button>
+                <button id="clearAutosaveBtn" class="warn" disabled>Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="panel-footer">
         <p id="autosaveStatus" class="status">Auto-save pripravené</p>
-        <div class="btn-row" style="margin-top:6px;"><button id="restoreAutosaveBtn" class="secondary" disabled>Restore</button><button id="clearAutosaveBtn" class="warn" disabled>Clear</button></div>
-        <label style="margin-top:10px;">Presets</label>
-        <input id="presetName" type="text" placeholder="Preset name" />
-        <div class="btn-row" style="margin-top:6px;"><button id="savePresetBtn" class="secondary">Save</button><button id="loadPresetBtn" class="secondary">Load</button></div>
-        <select id="presetSelect" style="margin-top:6px;"><option value="">-- no preset --</option></select>
-        <button id="deletePresetBtn" class="warn" style="margin-top:6px;">Delete preset</button>
-        <label style="margin-top:10px;">Preview</label>
-        <select id="previewMode"><option value="edited">Edited</option><option value="original">Original</option><option value="split">Split</option></select>
-        <label style="margin-top:8px;">Split pozícia</label>
-        <div class="range-line"><input id="splitPos" type="range" min="0" max="100" value="50" /><output id="splitPosOut">50%</output></div>
-      </div></div>
-
-      <div class="group"><div class="btn-row"><button id="downloadBtn" disabled>⬇ Download</button><button id="resetBtn" class="secondary" disabled>↺ Reset</button></div></div>
+        <button id="resetBtn" class="secondary" disabled>↺ Reset all edits</button>
+      </div>
     </aside>
-    <section id="canvasBox" class="canvas-box"><div id="canvasInfoBar" class="canvas-info-bar"><span id="infoDims">—</span><span class="sep"></span><span id="infoZoom">100%</span><span class="sep"></span><span id="infoMouse">—</span><span class="sep"></span><span id="infoFormat">—</span></div><canvas id="canvas" oncontextmenu="return false;"></canvas><textarea id="inlineTextInput" class="inline-text-input" placeholder="Type text..." hidden></textarea><div id="contextMenu" class="ctx-menu"></div><div id="dropHint" class="drop-hint"><svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Pretiahni obrázok sem alebo použi Vyber obrázok</div></section>
+    <section id="canvasBox" class="canvas-box">
+      <div class="canvas-toolbar">
+        <button id="openBtn" class="tb-btn" title="Open image (Ctrl+O)"><span class="tb-ico">📂</span><span class="tb-lbl">Open</span></button>
+        <div class="tb-sep"></div>
+        <button id="undoBtn" class="tb-btn" disabled title="Undo (Ctrl+Z)">↩</button>
+        <button id="redoBtn" class="tb-btn" disabled title="Redo (Ctrl+Y)">↪</button>
+        <div class="tb-sep"></div>
+        <button id="zoomOutBtn" class="tb-btn" title="Zoom out">−</button>
+        <span id="zoomLabel" class="tb-zoom">100%</span>
+        <button id="zoomInBtn" class="tb-btn" title="Zoom in">+</button>
+        <button id="zoomFitBtn" class="tb-btn" title="Reset zoom">Fit</button>
+        <div class="tb-sep"></div>
+        <button id="cropQuickBtn" class="tb-btn" disabled title="Crop">✂ Crop</button>
+        <button id="watermarkEditBtn" class="tb-btn" disabled title="Transform watermark">✥ Move</button>
+        <div class="tb-spacer"></div>
+        <div id="canvasInfoBar" class="canvas-info-bar">
+          <span id="infoDims">—</span><span class="sep"></span><span id="infoZoom">100%</span><span class="sep"></span><span id="infoMouse">—</span><span class="sep"></span><span id="infoFormat">—</span>
+        </div>
+        <button id="downloadBtn" class="tb-btn primary" disabled>⬇ Download</button>
+      </div>
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="canvas" oncontextmenu="return false;"></canvas>
+        <div id="dropHint" class="drop-hint">
+          <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          Pretiahni obrázok sem alebo použi Vyber obrázok
+        </div>
+      </div>
+      <textarea id="inlineTextInput" class="inline-text-input" placeholder="Type text..." hidden></textarea>
+      <div id="contextMenu" class="ctx-menu"></div>
+    </section>
     <aside id="layersPanel" class="layers-panel"><div class="layers-panel-header"><span class="icon">&#x1f4da;</span> Layers <span id="layersPanelCount" class="count">0</span></div><div id="layersPanelList"></div><div id="layerControlsSection" style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px;display:none;">
       <label>Opacity</label><div class="range-line"><input id="layerOpacity" type="range" min="0" max="100" value="100" /><output id="layerOpacityOut">100%</output></div>
       <label>Scale</label><div class="range-line"><input id="layerScale" type="range" min="10" max="300" value="100" /><output id="layerScaleOut">100%</output></div>
@@ -392,12 +606,24 @@
         <li><kbd>Delete</kbd> / <kbd>Backspace</kbd> — Remove selected layer</li>
         <li><kbd>Double-click</kbd> — Type text on canvas</li>
         <li><kbd>Escape</kbd> — Cancel current mode</li>
+        <li><kbd>Ctrl+O</kbd> — Open image</li>
         <li><kbd>Ctrl+S</kbd> — Download / Export</li>
         <li><kbd>Click hex</kbd> — Copy eyedropper color</li>
         <li><kbd>Auto BG</kbd> — Auto-detect background color</li>
         <li><kbd>🪄 Wand</kbd> — Click to erase connected similar-color region</li>
       </ul>
       <button id="closeShortcutsBtn">Close</button>
+    </div>
+  </div>
+
+  <div id="nameModal" class="modal-overlay" hidden>
+    <div class="modal-content">
+      <h2 id="nameModalTitle">Template name</h2>
+      <input id="nameModalInput" class="name-modal-input" type="text" placeholder="e.g. Twitch panel — blue" />
+      <div class="btn-row">
+        <button id="nameModalOk">Save</button>
+        <button id="nameModalCancel" class="secondary">Cancel</button>
+      </div>
     </div>
   </div>
 
@@ -422,20 +648,24 @@
     const autosaveStatus = byId('autosaveStatus');
     const restoreAutosaveBtn = byId('restoreAutosaveBtn');
     const clearAutosaveBtn = byId('clearAutosaveBtn');
-    const presetName = byId('presetName');
-    const presetSelect = byId('presetSelect');
-    const savePresetBtn = byId('savePresetBtn');
-    const loadPresetBtn = byId('loadPresetBtn');
-    const deletePresetBtn = byId('deletePresetBtn');
-    const modeSwitchGroup = byId('modeSwitchGroup');
-    const basicModeBtn = byId('basicModeBtn');
-    const advancedModeBtn = byId('advancedModeBtn');
-    const sectionSwitchGroup = byId('sectionSwitchGroup');
-    const editAllBtn = byId('editAllBtn');
-    const editImageBtn = byId('editImageBtn');
-    const editWatermarkBtn = byId('editWatermarkBtn');
-    const editGuidesBtn = byId('editGuidesBtn');
-    const editExportBtn = byId('editExportBtn');
+    const tabBar = byId('tabBar');
+    const tabPanes = byId('tabPanes');
+    const openBtn = byId('openBtn');
+    const zoomInBtn = byId('zoomInBtn');
+    const zoomOutBtn = byId('zoomOutBtn');
+    const zoomFitBtn = byId('zoomFitBtn');
+    const zoomLabel = byId('zoomLabel');
+    const cropQuickBtn = byId('cropQuickBtn');
+    const newSquareBtn = byId('newSquareBtn');
+    const tplNewBtn = byId('tplNewBtn');
+    const tplImportBtn = byId('tplImportBtn');
+    const tplImportFile = byId('tplImportFile');
+    const tplApplySize = byId('tplApplySize');
+    const tplSearch = byId('tplSearch');
+    const tplUserGrid = byId('tplUserGrid');
+    const tplBuiltinGrid = byId('tplBuiltinGrid');
+    const tplUserCount = byId('tplUserCount');
+    const tplBuiltinCount = byId('tplBuiltinCount');
     const previewMode = byId('previewMode');
     const splitPos = byId('splitPos');
     const brightness = byId('brightness');
@@ -604,6 +834,7 @@
     let historyIndex = -1;
     let currentEditorMode = 'basic';
     let currentEditSection = 'all';
+    let canvasBgColor = null;
     const MAX_HISTORY = 20;
     const AUTO_SAVE_KEY = 'photoEditorProject.v2';
     const AUTO_SAVE_DB_NAME = 'photoEditorProAutosave';
@@ -745,6 +976,7 @@
       if (outputs.tint) outputs.tint.textContent = `${tintEl.value}`;
       exportQuality.disabled = exportFormat.value === 'png';
       updateAllSliderTracks();
+      try { updateInfoBar(); } catch (_) {}
     }
 
     function setDropActive(active) { canvasBox.classList.toggle('drag-over', active); }
@@ -755,6 +987,7 @@
     function isImageFile(file) { return Boolean(file && typeof file.type === 'string' && file.type.startsWith('image/')); }
 
     function initDrawOverlay() {
+      if (!hasImage || !img.complete || !img.naturalWidth) { drawOverlayCanvas = null; drawOverlayCtx = null; return; }
       drawOverlayCanvas = document.createElement('canvas');
       drawOverlayCanvas.width = canvas.width;
       drawOverlayCanvas.height = canvas.height;
@@ -852,7 +1085,7 @@
       clearDrawBtn.disabled = false;
     }
 
-    function loadMainImageFromDataUrl(dataUrl) {
+    function loadMainImageFromDataUrl(dataUrl, onDone) {
       img.onload = () => {
         canvas.width = img.naturalWidth; canvas.height = img.naturalHeight; hasImage = true;
         addMoreGroup.style.display = '';
@@ -873,6 +1106,7 @@
         eyedropperMode = false; eyedropperBtn.textContent = 'Eyedropper'; eyedropperBtn.style.borderColor = ''; canvas.style.cursor = 'default';
         updateResizeInputs(); updateCanvasZoom();
         redraw(); pushHistory(); scheduleAutoSave();
+        if (typeof onDone === 'function') onDone();
       };
       img.src = dataUrl;
     }
@@ -900,7 +1134,7 @@
         const visIcon = layer.visible === false ? '\u{1f441}\u200d\u{1f5e8}' : '\u{1f441}';
         const thumbHtml = layer.img && layer.img.src ? '<img class="layer-thumb" src="' + layer.src + '" alt="">' : '<div class="layer-thumb-text">\u{1f5bc}</div>';
         const lockIcon = layer.locked ? '\u{1f512}' : '\u{1f513}';
-        item.innerHTML = thumbHtml + '<span class="layer-name">' + (layer.name || 'Layer').replace(/</g,'<') + '</span><div class="layer-actions"><button class="layer-action-btn lock-btn" data-type="image" data-id="' + layer.id + '" title="Toggle lock">' + lockIcon + '</button><button class="layer-action-btn dup-btn" data-type="image" data-id="' + layer.id + '" title="Duplicate">\u{1f4cb}</button><button class="layer-action-btn vis-btn" data-type="image" data-id="' + layer.id + '" title="Toggle visibility">' + visIcon + '</button><button class="layer-action-btn warn del-btn" data-type="image" data-id="' + layer.id + '" title="Delete">\u2715</button></div>';
+        item.innerHTML = thumbHtml + '<span class="layer-name">' + esc(layer.name || 'Layer') + '</span><div class="layer-actions"><button class="layer-action-btn lock-btn" data-type="image" data-id="' + layer.id + '" title="Toggle lock">' + lockIcon + '</button><button class="layer-action-btn dup-btn" data-type="image" data-id="' + layer.id + '" title="Duplicate">\u{1f4cb}</button><button class="layer-action-btn vis-btn" data-type="image" data-id="' + layer.id + '" title="Toggle visibility">' + visIcon + '</button><button class="layer-action-btn warn del-btn" data-type="image" data-id="' + layer.id + '" title="Delete">\u2715</button></div>';
         item.addEventListener('click', (e) => {
           if (e.target.closest('.vis-btn') || e.target.closest('.del-btn')) return;
           selectedLayerId = layer.id;
@@ -915,7 +1149,7 @@
         item.className = 'layer-item' + (tl.id === selectedTextLayerId ? ' selected' : '') + (tl.visible === false ? ' hidden-layer' : '');
         item.draggable = true; item.dataset.layerId = tl.id; item.dataset.layerType = 'text';
         const visIcon = tl.visible === false ? '\u{1f441}\u200d\u{1f5e8}' : '\u{1f441}';
-        item.innerHTML = '<div class="layer-thumb-text">\u270f\ufe0f</div><span class="layer-name">' + (tl.text || '(text)').replace(/</g,'<') + '</span><div class="layer-actions"><button class="layer-action-btn vis-btn" data-type="text" data-id="' + tl.id + '" title="Toggle visibility">' + visIcon + '</button></div>';
+        item.innerHTML = '<div class="layer-thumb-text">\u270f\ufe0f</div><span class="layer-name">' + esc(tl.text || '(text)') + '</span><div class="layer-actions"><button class="layer-action-btn vis-btn" data-type="text" data-id="' + tl.id + '" title="Toggle visibility">' + visIcon + '</button></div>';
         item.addEventListener('click', (e) => {
           if (e.target.closest('.vis-btn')) return;
           selectedTextLayerId = tl.id;
@@ -943,6 +1177,7 @@
           e.stopPropagation();
           const id = btn.dataset.id;
           const layer = imageLayers.find(l => l.id === id);
+          if (id === 'layer_base') { showToast('Base layer is the photo — use Reset to clear it', 'error'); return; }
           if (layer && layer.locked) { showToast('Unlock layer first', 'error'); return; }
           imageLayers = imageLayers.filter(l => l.id !== id);
           if (selectedLayerId === id) selectedLayerId = imageLayers[imageLayers.length - 1]?.id || null;
@@ -1509,71 +1744,82 @@
       redraw(); pushHistory(); scheduleAutoSave(); setAutosaveStatus('Background removed');
     }
 
-    function createThumbnailCanvas() {
-      const thumb = document.createElement('canvas'); thumb.width = 1280; thumb.height = 720;
-      const tctx = thumb.getContext('2d');
-      const grad = tctx.createLinearGradient(0, 0, 1280, 720);
-      grad.addColorStop(0, '#111827'); grad.addColorStop(1, '#0f172a');
-      tctx.fillStyle = grad; tctx.fillRect(0, 0, 1280, 720);
-      loadMainImageFromDataUrl(thumb.toDataURL('image/png'));
-      setAutosaveStatus('New YouTube canvas created');
+    function createBlankCanvas(w, h, bg = '#111827') {
+      canvasBgColor = bg || null;
+      loadMainImageFromDataUrl(createBlankCanvasDataUrl(w, h, bg), () => {
+        setAutosaveStatus(`Blank canvas ${w}×${h} created`);
+        showToast(`Blank canvas ${w}×${h}`, 'success');
+      });
     }
+
+    function createThumbnailCanvas() { createBlankCanvas(1280, 720); }
 
     function setAutosaveStatus(message, isError = false) {
       autosaveStatus.textContent = message; autosaveStatus.classList.toggle('error', isError);
     }
 
-    function getSectionGroups() {
-      const groupOf = el => el?.closest('.group');
-      return {
-        image: [groupOf(previewMode), groupOf(brightness), groupOf(rotateCwBtn), groupOf(resizeWidth), groupOf(drawToolMode), groupOf(eyedropperBtn)],
-        watermark: [groupOf(textLayerSelect), groupOf(watermarkText), groupOf(textBgEnabled), groupOf(logoUpload), groupOf(nudgeTarget)],
-        guides: [groupOf(showCenterGuides)],
-        export: [groupOf(cropModeBtn), groupOf(exportFormat), groupOf(downloadBtn)]
-      };
-    }
+    // ============================================================
+    // SIDEBAR: tabs + accordion
+    // ============================================================
+    const TAB_KEY = 'photoEditorTab.v3';
 
-    function updateSectionButtons() {
-      const map = { all: editAllBtn, image: editImageBtn, watermark: editWatermarkBtn, guides: editGuidesBtn, export: editExportBtn };
-      Object.entries(map).forEach(([key, btn]) => btn.classList.toggle('is-active', key === currentEditSection));
-    }
-
-    function updateModeButtons() {
-      basicModeBtn.classList.toggle('is-active', currentEditorMode === 'basic');
-      advancedModeBtn.classList.toggle('is-active', currentEditorMode === 'advanced');
-    }
-
-    function getAdvancedOnlyGroups() {
-      const groupOf = el => el?.closest('.group');
-      return new Set([
-        groupOf(autosaveStatus), groupOf(presetName), groupOf(previewMode),
-        groupOf(nudgeTarget), groupOf(showCenterGuides), groupOf(cropModeBtn),
-        groupOf(resizeWidth), groupOf(drawToolMode), groupOf(eyedropperBtn)
-      ].filter(Boolean));
-    }
-
-    function refreshPanelVisibility() {
-      const allGroups = Array.from(document.querySelectorAll('.panel > .group'));
-      const sectionGroups = getSectionGroups();
-      const sectionVisible = new Set(currentEditSection === 'all' ? allGroups : (sectionGroups[currentEditSection] || []));
-      const advancedOnlyGroups = getAdvancedOnlyGroups();
-      allGroups.forEach(group => {
-        if (group === sectionSwitchGroup || group === modeSwitchGroup) { group.style.display = ''; return; }
-        const sectionAllowed = currentEditSection === 'all' || sectionVisible.has(group);
-        const modeAllowed = currentEditorMode === 'advanced' || !advancedOnlyGroups.has(group);
-        group.style.display = sectionAllowed && modeAllowed ? '' : 'none';
+    function syncGroupHeights() {
+      document.querySelectorAll('.tabpane.is-active .group:not(.collapsed) .group-body').forEach(body => {
+        body.style.maxHeight = 'none';
       });
     }
 
-    function applyEditorMode(mode) {
-      currentEditorMode = ['basic', 'advanced'].includes(mode) ? mode : 'basic';
-      refreshPanelVisibility(); updateModeButtons();
+    function switchTab(name, opts = {}) {
+      if (!tabBar || !tabPanes) return;
+      const tabs = Array.from(tabBar.querySelectorAll('.tab-btn'));
+      const panes = Array.from(tabPanes.querySelectorAll('.tabpane'));
+      const valid = tabs.some(t => t.dataset.tab === name) ? name : 'templates';
+      tabs.forEach(t => {
+        const on = t.dataset.tab === valid;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panes.forEach(p => p.classList.toggle('is-active', p.dataset.pane === valid));
+      if (!opts.silent) { try { localStorage.setItem(TAB_KEY, valid); } catch (_) {} }
+      syncGroupHeights();
+      if (valid === 'templates') renderTemplateGallery();
     }
 
-    function applySectionFilter(section) {
-      currentEditSection = ['all', 'image', 'watermark', 'guides', 'export'].includes(section) ? section : 'all';
-      refreshPanelVisibility(); updateSectionButtons();
+    function initTabs() {
+      if (!tabBar) return;
+      tabBar.addEventListener('click', evt => {
+        const btn = evt.target.closest('.tab-btn');
+        if (btn) switchTab(btn.dataset.tab);
+      });
+      let saved = 'templates';
+      try { saved = localStorage.getItem(TAB_KEY) || 'templates'; } catch (_) {}
+      switchTab(saved, { silent: true });
     }
+
+    function toggleGroup(group) {
+      if (!group) return;
+      const body = group.querySelector('.group-body');
+      if (!body) return;
+      const collapsed = group.classList.contains('collapsed');
+      if (collapsed) {
+        group.classList.remove('collapsed');
+        body.style.maxHeight = body.scrollHeight + 'px';
+        clearTimeout(body._accTimer);
+        body._accTimer = setTimeout(() => {
+          if (!group.classList.contains('collapsed')) body.style.maxHeight = 'none';
+        }, 320);
+      } else {
+        body.style.maxHeight = body.scrollHeight + 'px';
+        void body.offsetHeight;
+        group.classList.add('collapsed');
+        body.style.maxHeight = '0px';
+      }
+    }
+
+    document.addEventListener('click', evt => {
+      const header = evt.target.closest('.panel .group-header[data-acc]');
+      if (header) toggleGroup(header.parentElement);
+    });
 
     function setWatermarkEditMode(enabled) {
       watermarkEditMode = Boolean(enabled) && hasImage;
@@ -1586,9 +1832,8 @@
     function refreshWatermarkEditButton() {
       watermarkEditBtn.disabled = !hasImage;
       if (!hasImage) watermarkEditMode = false;
-      watermarkEditBtn.textContent = watermarkEditMode ? 'Watermark edit: ON' : 'Watermark edit: OFF';
-      watermarkEditBtn.style.borderColor = watermarkEditMode ? '#60a5fa' : '#2563eb';
-      watermarkEditBtn.style.color = watermarkEditMode ? '#93c5fd' : '#dbeafe';
+      watermarkEditBtn.textContent = watermarkEditMode ? '✥ Moving' : '✥ Move';
+      watermarkEditBtn.classList.toggle('is-active', watermarkEditMode);
     }
 
     function formatTime(ts) { try { return new Date(ts).toLocaleTimeString(); } catch { return ''; } }
@@ -1665,101 +1910,640 @@
       refreshAutoSaveButtons(); setAutosaveStatus('Auto-save cleared');
     }
 
-    function loadPresets() { try { presets = JSON.parse(localStorage.getItem(PRESETS_KEY) || '{}') || {}; } catch { presets = {}; } }
-    function savePresets() { localStorage.setItem(PRESETS_KEY, JSON.stringify(presets)); }
-    function renderPresetOptions() {
-      const current = presetSelect.value;
-      presetSelect.innerHTML = '<option value="">-- žiadny preset --</option>';
-      Object.keys(presets).sort((a,b) => a.localeCompare(b,'sk')).forEach(name => {
-        const option = document.createElement('option'); option.value = name; option.textContent = name; presetSelect.appendChild(option);
-      });
-      if (current && presets[current]) presetSelect.value = current;
+    // ============================================================
+    // TEMPLATES
+    // ============================================================
+    const TEMPLATES_KEY = 'photoEditorTemplates.v1';
+    const TPL_SIZE_PREF_KEY = 'photoEditorTplApplySize';
+    const LEGACY_MIGRATED_KEY = 'photoEditorTemplates.migrated';
+    let userTemplates = {};
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     }
 
-    function getPresetData() {
-      const tl = getSelectedTextLayer();
+    function tplText(overrides) {
+      return Object.assign({
+        text: 'Your text', pos: 'bottom-left', fontFamily: 'Arial, sans-serif',
+        isBold: true, isItalic: false, color: '#ffffff', opacity: 100, size: 64, rotation: 0,
+        strokeColor: '#000000', strokeWidth: 0, shadowColor: '#000000', shadowBlur: 0,
+        shadowX: 0, shadowY: 0, customPos: null, bgEnabled: false, bgColor: '#000000',
+        bgOpacity: 60, bgPadding: 12, visible: true
+      }, overrides || {});
+    }
+
+    const BUILTIN_TEMPLATES = [
+      {
+        id: 'builtin-yt-thumb', name: 'YouTube Thumbnail', builtin: true,
+        canvas: { width: 1280, height: 720, bg: '#0f172a' },
+        filters: { brightness: 104, contrast: 110, saturate: 118, sharpen: 18, temperature: 5, vignette: 25 },
+        textLayers: [
+          tplText({ text: 'YOUR TITLE', pos: 'bottom-left', size: 92, strokeColor: '#000000', strokeWidth: 12, shadowColor: '#000000', shadowBlur: 22, shadowY: 6 }),
+          tplText({ text: '@BlackAngel', pos: 'bottom-right', size: 26, opacity: 55, isBold: false })
+        ],
+        guides: { center: false, thirds: false, snap: true, snapDistance: 12 },
+        export: { format: 'jpeg', quality: 92, filename: 'thumbnail' }
+      },
+      {
+        id: 'builtin-ig-post', name: 'Instagram Post', builtin: true,
+        canvas: { width: 1080, height: 1080, bg: '#111827' },
+        filters: { brightness: 102, contrast: 104, saturate: 108, vignette: 18 },
+        textLayers: [
+          tplText({ text: 'Big bold headline', pos: 'center', size: 86, strokeWidth: 8, shadowBlur: 20 }),
+          tplText({ text: '@blackangelsk', pos: 'bottom-right', size: 26, opacity: 50, isBold: false })
+        ],
+        guides: { center: true, thirds: false, snap: true, snapDistance: 12 },
+        export: { format: 'jpeg', quality: 92, filename: 'instagram-post' }
+      },
+      {
+        id: 'builtin-story', name: 'Story / Reel 9:16', builtin: true,
+        canvas: { width: 1080, height: 1920, bg: '#0b1220' },
+        filters: { brightness: 103, contrast: 108, saturate: 110, vignette: 30 },
+        textLayers: [
+          tplText({ text: 'SWIPE UP', pos: 'center', size: 96, strokeWidth: 10, shadowBlur: 24 }),
+          tplText({ text: '@blackangelsk', pos: 'bottom-right', size: 30, opacity: 60, isBold: false })
+        ],
+        guides: { center: true, thirds: true, snap: true, snapDistance: 14 },
+        export: { format: 'jpeg', quality: 90, filename: 'story' }
+      },
+      {
+        id: 'builtin-x-header', name: 'X / Twitter Header', builtin: true,
+        canvas: { width: 1500, height: 500, bg: '#0f172a' },
+        filters: { brightness: 100, contrast: 106, saturate: 112, vignette: 20 },
+        textLayers: [
+          tplText({ text: 'BLACKANGEL', pos: 'bottom-left', size: 64, strokeWidth: 6, shadowBlur: 14 }),
+          tplText({ text: 'streamer · editor', pos: 'top-right', size: 24, opacity: 70, isBold: false })
+        ],
+        guides: { center: false, thirds: false, snap: true, snapDistance: 12 },
+        export: { format: 'png', quality: 92, filename: 'x-header' }
+      },
+      {
+        id: 'builtin-twitch-panel', name: 'Twitch Panel', builtin: true,
+        canvas: { width: 320, height: 100, bg: '#1a2332' },
+        filters: { brightness: 100, contrast: 104, saturate: 105 },
+        textLayers: [ tplText({ text: 'ABOUT ME', pos: 'center', size: 30, strokeWidth: 0 }) ],
+        guides: { center: true, thirds: false, snap: true, snapDistance: 8 },
+        export: { format: 'png', quality: 92, filename: 'twitch-panel' }
+      },
+      {
+        id: 'builtin-twitch-offline', name: 'Twitch Offline Banner', builtin: true,
+        canvas: { width: 1920, height: 1080, bg: '#0a0f1a' },
+        filters: { brightness: 96, contrast: 112, saturate: 120, vignette: 40, blur: 1 },
+        textLayers: [
+          tplText({ text: 'BE RIGHT BACK', pos: 'center', size: 150, strokeWidth: 14, shadowBlur: 30 }),
+          tplText({ text: 'twitch.tv/blackangelsk', pos: 'bottom-right', size: 34, opacity: 70, isBold: false })
+        ],
+        guides: { center: true, thirds: false, snap: true, snapDistance: 16 },
+        export: { format: 'jpeg', quality: 92, filename: 'twitch-offline' }
+      },
+      {
+        id: 'builtin-podcast', name: 'Podcast Cover', builtin: true,
+        canvas: { width: 1400, height: 1400, bg: '#151230' },
+        filters: { brightness: 100, contrast: 110, saturate: 115, vignette: 28 },
+        textLayers: [
+          tplText({ text: 'EPISODE 01', pos: 'top-left', size: 54, strokeWidth: 0, opacity: 85 }),
+          tplText({ text: 'The Podcast', pos: 'bottom-left', size: 120, strokeWidth: 10, shadowBlur: 24 })
+        ],
+        guides: { center: false, thirds: true, snap: true, snapDistance: 14 },
+        export: { format: 'png', quality: 92, filename: 'podcast-cover' }
+      },
+      {
+        id: 'builtin-fb-cover', name: 'Facebook Cover', builtin: true,
+        canvas: { width: 820, height: 312, bg: '#111827' },
+        filters: { brightness: 102, contrast: 106, saturate: 110, vignette: 22 },
+        textLayers: [ tplText({ text: 'BLACKANGEL', pos: 'bottom-right', size: 44, strokeWidth: 6, shadowBlur: 12 }) ],
+        guides: { center: false, thirds: false, snap: true, snapDistance: 10 },
+        export: { format: 'jpeg', quality: 92, filename: 'facebook-cover' }
+      },
+      {
+        id: 'builtin-linkedin', name: 'LinkedIn Banner', builtin: true,
+        canvas: { width: 1584, height: 396, bg: '#0b1220' },
+        filters: { brightness: 100, contrast: 104, saturate: 106 },
+        textLayers: [
+          tplText({ text: 'Python · Automation · Tools', pos: 'bottom-left', size: 46, strokeWidth: 4, shadowBlur: 10 })
+        ],
+        guides: { center: false, thirds: false, snap: true, snapDistance: 12 },
+        export: { format: 'png', quality: 92, filename: 'linkedin-banner' }
+      },
+      {
+        id: 'builtin-watermark', name: 'Clean Watermark', builtin: true,
+        canvas: null,
+        filters: {},
+        textLayers: [ tplText({ text: '@BlackAngel', pos: 'bottom-right', size: 26, opacity: 45, isBold: false, shadowBlur: 0, strokeWidth: 0 }) ],
+        guides: { center: false, thirds: false, snap: true, snapDistance: 12 },
+        export: { format: 'png', quality: 92, filename: 'watermarked' }
+      },
+      {
+        id: 'builtin-vintage', name: 'Film Vintage', builtin: true,
+        canvas: null,
+        filters: { brightness: 104, contrast: 92, saturate: 82, sepia: 42, temperature: 18, vignette: 32 },
+        textLayers: [],
+        guides: { center: false, thirds: false, snap: true, snapDistance: 12 },
+        export: { format: 'jpeg', quality: 90, filename: 'vintage' }
+      }
+    ];
+
+    function loadUserTemplates() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(TEMPLATES_KEY) || '{}');
+        userTemplates = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+      } catch (_) { userTemplates = {}; }
+      try { tplApplySize.checked = localStorage.getItem(TPL_SIZE_PREF_KEY) === '1'; } catch (_) {}
+    }
+
+    function persistUserTemplates() {
+      try {
+        localStorage.setItem(TEMPLATES_KEY, JSON.stringify(userTemplates));
+        return true;
+      } catch (err) {
+        showToast('Storage full — delete a template or export it first', 'error');
+        return false;
+      }
+    }
+
+    let tplIdCounter = 0;
+    function newTemplateId() {
+      tplIdCounter += 1;
+      return `tpl_${Date.now().toString(36)}_${tplIdCounter}_${Math.random().toString(36).slice(2, 5)}`;
+    }
+
+    function normalizeTemplate(raw, opts = {}) {
+      if (!raw || typeof raw !== 'object') return null;
       return {
-        controls: {
-          brightness: brightness.value, contrast: contrast.value, saturate: saturate.value,
-          hueRotate: hueRotate.value, sepia: sepiaEl.value, grayscale: grayscaleEl.value,
-          invertColors: invertColors.checked, imgBlur: imgBlurEl.value, vignette: vignetteEl.value,
-          watermarkText: watermarkText.value, textPos: textPos.value, fontFamily: fontFamily.value,
-          textColor: textColor.value, textOpacity: textOpacity.value, textSize: textSize.value, textRotate: textRotate.value,
-          textStrokeColor: textStrokeColor.value, textStrokeWidth: textStrokeWidth.value, textShadowColor: textShadowColor.value,
-          textShadowBlur: textShadowBlur.value, textShadowX: textShadowX.value, textShadowY: textShadowY.value,
-          textBgEnabled: textBgEnabled.checked, textBgColor: textBgColor.value, textBgOpacity: textBgOpacity.value, textBgPadding: textBgPadding.value,
-          logoOpacity: logoOpacity.value, logoScale: logoScale.value, logoRotate: logoRotate.value,
-          showCenterGuides: showCenterGuides.checked, showThirdsGuides: showThirdsGuides.checked, enableSnap: enableSnap.checked, snapDistance: snapDistance.value
-        },
-        textIsBold, textIsItalic,
-        customTextPos: customTextPos ? { ...customTextPos } : null,
-        customLogoPos: customLogoPos ? { ...customLogoPos } : null
+        id: opts.newId ? newTemplateId() : (raw.id || newTemplateId()),
+        name: String(raw.name || 'Imported template').slice(0, 60),
+        createdAt: raw.createdAt || Date.now(),
+        updatedAt: Date.now(),
+        canvas: (raw.canvas && raw.canvas.width && raw.canvas.height)
+          ? { width: Math.round(raw.canvas.width), height: Math.round(raw.canvas.height), bg: raw.canvas.bg || null }
+          : null,
+        filters: raw.filters || {},
+        textLayers: Array.isArray(raw.textLayers) ? raw.textLayers.map(t => tplText(t)) : [],
+        logo: (raw.logo && raw.logo.src) ? { ...raw.logo } : null,
+        guides: raw.guides || {},
+        export: raw.export || {}
       };
     }
 
-    function applyPresetData(data) {
-      if (!data || !data.controls) return;
-      const c = data.controls;
-      brightness.value = c.brightness ?? brightness.value;
-      contrast.value = c.contrast ?? contrast.value;
-      saturate.value = c.saturate ?? saturate.value;
-      hueRotate.value = c.hueRotate ?? hueRotate.value;
-      sepiaEl.value = c.sepia ?? sepiaEl.value;
-      grayscaleEl.value = c.grayscale ?? grayscaleEl.value;
-      invertColors.checked = c.invertColors ?? invertColors.checked;
-      imgBlurEl.value = c.imgBlur ?? imgBlurEl.value;
-      vignetteEl.value = c.vignette ?? vignetteEl.value;
-      watermarkText.value = c.watermarkText ?? watermarkText.value;
-      textPos.value = c.textPos ?? textPos.value;
-      fontFamily.value = c.fontFamily ?? fontFamily.value;
-      textColor.value = c.textColor ?? textColor.value;
-      textOpacity.value = c.textOpacity ?? textOpacity.value;
-      textSize.value = c.textSize ?? textSize.value;
-      textRotate.value = c.textRotate ?? textRotate.value;
-      textStrokeColor.value = c.textStrokeColor ?? textStrokeColor.value;
-      textStrokeWidth.value = c.textStrokeWidth ?? textStrokeWidth.value;
-      textShadowColor.value = c.textShadowColor ?? textShadowColor.value;
-      textShadowBlur.value = c.textShadowBlur ?? textShadowBlur.value;
-      textShadowX.value = c.textShadowX ?? textShadowX.value;
-      textShadowY.value = c.textShadowY ?? textShadowY.value;
-      textBgEnabled.checked = c.textBgEnabled ?? textBgEnabled.checked;
-      textBgColor.value = c.textBgColor ?? textBgColor.value;
-      textBgOpacity.value = c.textBgOpacity ?? textBgOpacity.value;
-      textBgPadding.value = c.textBgPadding ?? textBgPadding.value;
-      logoOpacity.value = c.logoOpacity ?? logoOpacity.value;
-      logoScale.value = c.logoScale ?? logoScale.value;
-      logoRotate.value = c.logoRotate ?? logoRotate.value;
-      showCenterGuides.checked = c.showCenterGuides ?? showCenterGuides.checked;
-      showThirdsGuides.checked = c.showThirdsGuides ?? showThirdsGuides.checked;
-      enableSnap.checked = c.enableSnap ?? enableSnap.checked;
-      snapDistance.value = c.snapDistance ?? snapDistance.value;
-      textIsBold = Boolean(data.textIsBold);
-      textIsItalic = Boolean(data.textIsItalic);
-      customTextPos = data.customTextPos ? { ...data.customTextPos } : null;
-      customLogoPos = data.customLogoPos ? { ...data.customLogoPos } : null;
-      syncTextLayerFromControls();
-      refreshToggleButtons(); updateOutputValues(); redraw(); pushHistory(); scheduleAutoSave();
+    function tplFilterString(f) {
+      if (!f) return 'none';
+      const parts = [
+        `brightness(${f.brightness ?? 100}%)`,
+        `contrast(${f.contrast ?? 100}%)`,
+        `saturate(${f.saturate ?? 100}%)`
+      ];
+      if (f.hueRotate) parts.push(`hue-rotate(${f.hueRotate}deg)`);
+      if (f.sepia) parts.push(`sepia(${f.sepia}%)`);
+      if (f.grayscale) parts.push(`grayscale(${f.grayscale}%)`);
+      if (f.invert) parts.push('invert(100%)');
+      if (f.blur) parts.push(`blur(${f.blur}px)`);
+      return parts.join(' ');
     }
 
-    function saveCurrentPreset() {
-      const name = presetName.value.trim();
-      if (!name) { setAutosaveStatus('Preset name is empty', true); return; }
-      presets[name] = { updatedAt: Date.now(), data: getPresetData() };
-      savePresets(); renderPresetOptions(); presetSelect.value = name; setAutosaveStatus(`Preset saved: ${name}`);
+    function drawTemplateTextPreview(g, t, dw, dh, sx, sy, w, h) {
+      const text = (t.text || '').trim();
+      if (!text || t.visible === false) return;
+      const s = Math.min(sx, sy);
+      const size = Math.max(5, (t.size || 30) * s);
+      g.save();
+      g.font = `${t.isItalic ? 'italic ' : ''}${t.isBold ? '700 ' : '400 '}${size}px ${t.fontFamily || 'Arial, sans-serif'}`;
+      const tw = g.measureText(text).width;
+      const pad = Math.max(3, dw * 0.02 * s);
+      let x, y;
+      if (t.pos === 'custom' && t.customPos) { x = t.customPos.x * sx; y = t.customPos.y * sy; }
+      else if (t.pos === 'bottom-left') { x = pad; y = h - pad; }
+      else if (t.pos === 'top-right') { x = w - tw - pad; y = pad + size; }
+      else if (t.pos === 'top-left') { x = pad; y = pad + size; }
+      else if (t.pos === 'center') { x = (w - tw) / 2; y = h / 2; }
+      else { x = w - tw - pad; y = h - pad; }
+      g.globalAlpha = Math.max(0, Math.min(1, (t.opacity ?? 100) / 100));
+      g.translate(x + tw / 2, y - size * 0.34);
+      g.rotate((t.rotation || 0) * Math.PI / 180);
+      if (t.bgEnabled) {
+        const bp = (t.bgPadding || 0) * s;
+        g.save();
+        g.globalAlpha = Math.max(0, Math.min(1, (t.bgOpacity ?? 60) / 100));
+        g.fillStyle = t.bgColor || '#000000';
+        g.fillRect(-tw / 2 - bp, -size * 0.72 - bp, tw + bp * 2, size * 1.34 + bp * 2);
+        g.restore();
+      }
+      if (t.shadowBlur) {
+        g.shadowColor = t.shadowColor || '#000000';
+        g.shadowBlur = t.shadowBlur * s;
+        g.shadowOffsetX = (t.shadowX || 0) * s;
+        g.shadowOffsetY = (t.shadowY || 0) * s;
+      }
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      if (t.strokeWidth) {
+        g.strokeStyle = t.strokeColor || '#000000';
+        g.lineWidth = Math.max(1, t.strokeWidth * s);
+        g.lineJoin = 'round';
+        g.strokeText(text, 0, 0);
+      }
+      g.fillStyle = t.color || '#ffffff';
+      g.fillText(text, 0, 0);
+      g.restore();
     }
 
-    function loadSelectedPreset() {
-      const name = presetSelect.value;
-      if (!name || !presets[name]) { setAutosaveStatus('Select preset first'); return; }
-      applyPresetData(presets[name].data); presetName.value = name; setAutosaveStatus(`Preset loaded: ${name}`);
+    function renderTemplatePreview(canvasEl, tpl) {
+      const w = canvasEl.width, h = canvasEl.height;
+      const g = canvasEl.getContext('2d');
+      const dw = tpl.canvas?.width || 1280, dh = tpl.canvas?.height || 720;
+      g.clearRect(0, 0, w, h);
+      if (tpl.canvas?.bg) {
+        g.fillStyle = tpl.canvas.bg;
+        g.fillRect(0, 0, w, h);
+      } else {
+        g.fillStyle = '#0b1220';
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = 'rgba(148,163,184,.07)';
+        for (let y = 0; y < h; y += 12) {
+          for (let x = ((y / 12) % 2) * 12; x < w; x += 24) g.fillRect(x, y, 12, 12);
+        }
+      }
+      const grad = g.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#33507a');
+      grad.addColorStop(0.45, '#6d86a8');
+      grad.addColorStop(0.72, '#c98f62');
+      grad.addColorStop(1, '#3a2a2a');
+      g.save();
+      g.filter = tplFilterString(tpl.filters);
+      g.globalAlpha = 0.85;
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+      g.restore();
+      if (tpl.filters?.vignette) {
+        const vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.2, w / 2, h / 2, Math.max(w, h) * 0.72);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(1, `rgba(0,0,0,${(tpl.filters.vignette / 100) * 0.9})`);
+        g.fillStyle = vg;
+        g.fillRect(0, 0, w, h);
+      }
+      const sx = w / dw, sy = h / dh;
+      (tpl.textLayers || []).forEach(t => drawTemplateTextPreview(g, t, dw, dh, sx, sy, w, h));
     }
 
-    function deleteSelectedPreset() {
-      const name = presetSelect.value || presetName.value.trim();
-      if (!name || !presets[name]) { setAutosaveStatus('Preset not found'); return; }
-      delete presets[name]; savePresets(); renderPresetOptions();
-      if (presetName.value.trim() === name) presetName.value = '';
-      setAutosaveStatus(`Preset deleted: ${name}`);
+    function makeTemplateCard(tpl, isBuiltin) {
+      const card = document.createElement('div');
+      card.className = 'tpl-card';
+      card.dataset.tplId = tpl.id;
+
+      const thumb = document.createElement('canvas');
+      thumb.className = 'tpl-thumb';
+      thumb.width = 320;
+      thumb.height = 180;
+      thumb.title = 'Apply template';
+      thumb.addEventListener('click', () => applyTemplate(tpl));
+      card.appendChild(thumb);
+      renderTemplatePreview(thumb, tpl);
+
+      const meta = document.createElement('div');
+      meta.className = 'tpl-meta';
+      const sizeLabel = tpl.canvas?.width ? `${tpl.canvas.width}×${tpl.canvas.height}` : 'any size';
+      meta.innerHTML = `<span class="tpl-name" title="${esc(tpl.name)}">${esc(tpl.name)}</span><span class="tpl-size">${sizeLabel}</span>`;
+      card.appendChild(meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'tpl-actions';
+      const useBtn = document.createElement('button');
+      useBtn.className = 'tpl-use';
+      useBtn.textContent = 'Use';
+      useBtn.addEventListener('click', ev => { ev.stopPropagation(); applyTemplate(tpl); });
+      actions.appendChild(useBtn);
+
+      const addAction = (label, title, cls, fn) => {
+        const b = document.createElement('button');
+        b.className = 'tpl-icon' + (cls ? ' ' + cls : '');
+        b.textContent = label;
+        b.title = title;
+        b.addEventListener('click', ev => { ev.stopPropagation(); fn(); });
+        actions.appendChild(b);
+      };
+      if (isBuiltin) {
+        addAction('⧉', 'Copy to my templates', '', () => duplicateTemplate(tpl));
+      } else {
+        addAction('✎', 'Rename', '', () => renameTemplate(tpl.id));
+        addAction('⧉', 'Duplicate', '', () => duplicateTemplate(tpl));
+        addAction('⬇', 'Export as JSON', '', () => exportTemplate(tpl));
+        addAction('✕', 'Delete', 'danger', () => deleteTemplate(tpl.id));
+      }
+      card.appendChild(actions);
+      return card;
+    }
+
+    function renderTemplateGallery() {
+      if (!tplUserGrid || !tplBuiltinGrid) return;
+      const q = (tplSearch?.value || '').trim().toLowerCase();
+      const match = t => !q || t.name.toLowerCase().includes(q);
+      const user = Object.values(userTemplates).filter(match)
+        .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+      const builtin = BUILTIN_TEMPLATES.filter(match);
+
+      tplUserCount.textContent = String(Object.keys(userTemplates).length);
+      tplBuiltinCount.textContent = String(BUILTIN_TEMPLATES.length);
+
+      tplUserGrid.innerHTML = '';
+      if (!user.length) {
+        tplUserGrid.innerHTML = `<div class="tpl-empty">No templates yet.<br>Style an image, then hit <b>＋ New template</b>.</div>`;
+      } else {
+        user.forEach(t => tplUserGrid.appendChild(makeTemplateCard(t, false)));
+      }
+      tplBuiltinGrid.innerHTML = '';
+      if (!builtin.length) {
+        tplBuiltinGrid.innerHTML = `<div class="tpl-empty">No built-in template matches “${esc(q)}”.</div>`;
+      } else {
+        builtin.forEach(t => tplBuiltinGrid.appendChild(makeTemplateCard(t, true)));
+      }
+    }
+
+    function createBlankCanvasDataUrl(w, h, bg) {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w));
+      c.height = Math.max(1, Math.round(h));
+      const cx = c.getContext('2d');
+      if (bg) { cx.fillStyle = bg; cx.fillRect(0, 0, c.width, c.height); }
+      return c.toDataURL('image/png');
+    }
+
+    function loadMainImagePromise(dataUrl) {
+      return new Promise(resolve => loadMainImageFromDataUrl(dataUrl, resolve));
+    }
+
+    async function applyTemplate(tpl) {
+      if (!tpl) return;
+      const tplW = tpl.canvas?.width || 0;
+      const tplH = tpl.canvas?.height || 0;
+      if (!hasImage && !(tplW && tplH)) {
+        showToast('Open an image first, then apply this template', 'error');
+        return;
+      }
+      const card = tplUserGrid?.querySelector(`.tpl-card[data-tpl-id="${tpl.id}"]`)
+        || tplBuiltinGrid?.querySelector(`.tpl-card[data-tpl-id="${tpl.id}"]`);
+      if (card) card.classList.add('is-busy');
+      const before = hasImage ? getStateSnapshot() : null;
+      try {
+        if (tplW && tplH && (tplApplySize.checked || !hasImage)) {
+          await loadMainImagePromise(createBlankCanvasDataUrl(tplW, tplH, tpl.canvas.bg || null));
+          canvasBgColor = tpl.canvas.bg || null;
+          // Loading a new base wipes history — keep the previous look undoable
+          if (before) { history = [before]; historyIndex = 0; refreshHistoryButtons(); }
+        }
+        const designW = tplW || canvas.width || 1280;
+        const scale = canvas.width ? canvas.width / designW : 1;
+
+        const f = tpl.filters || {};
+        brightness.value = f.brightness ?? 100;
+        contrast.value = f.contrast ?? 100;
+        saturate.value = f.saturate ?? 100;
+        hueRotate.value = f.hueRotate ?? 0;
+        sepiaEl.value = f.sepia ?? 0;
+        grayscaleEl.value = f.grayscale ?? 0;
+        invertColors.checked = Boolean(f.invert);
+        imgBlurEl.value = f.blur ?? 0;
+        sharpenEl.value = f.sharpen ?? 0;
+        temperatureEl.value = f.temperature ?? 0;
+        tintEl.value = f.tint ?? 0;
+        vignetteEl.value = f.vignette ?? 0;
+
+        if (Array.isArray(tpl.textLayers) && tpl.textLayers.length) {
+          const base = Date.now();
+          textLayers = tpl.textLayers.map((t, i) => {
+            const layer = { ...createDefaultTextLayer(), ...JSON.parse(JSON.stringify(t)) };
+            layer.id = `txt_${base}_${i}`;
+            layer.size = Math.max(6, Math.round((t.size || 30) * scale));
+            layer.strokeWidth = Math.round((t.strokeWidth || 0) * scale * 10) / 10;
+            layer.shadowBlur = Math.round((t.shadowBlur || 0) * scale);
+            layer.shadowX = Math.round((t.shadowX || 0) * scale);
+            layer.shadowY = Math.round((t.shadowY || 0) * scale);
+            layer.bgPadding = Math.round((t.bgPadding || 0) * scale);
+            layer.customPos = t.customPos ? { x: t.customPos.x * scale, y: t.customPos.y * scale } : null;
+            return layer;
+          });
+          selectedTextLayerId = textLayers[0].id;
+          syncControlsFromTextLayer();
+          refreshTextLayerSelect();
+        }
+
+        if (tpl.logo && tpl.logo.src) {
+          await loadImageTo(logoImg, tpl.logo.src);
+          logoOpacity.value = tpl.logo.opacity ?? 60;
+          logoScale.value = String(Math.min(300, Math.max(10, Math.round((tpl.logo.scale ?? 100) * scale))));
+          logoRotate.value = tpl.logo.rotate ?? 0;
+          customLogoPos = tpl.logo.customPos ? { x: tpl.logo.customPos.x * scale, y: tpl.logo.customPos.y * scale } : null;
+        }
+
+        if (tpl.guides) {
+          showCenterGuides.checked = tpl.guides.center ?? true;
+          showThirdsGuides.checked = tpl.guides.thirds ?? false;
+          enableSnap.checked = tpl.guides.snap ?? true;
+          snapDistance.value = tpl.guides.snapDistance ?? 12;
+        }
+        if (tpl.export) {
+          exportFormat.value = tpl.export.format || 'png';
+          exportQuality.value = tpl.export.quality ?? 92;
+          if (tpl.export.filename) exportFilename.value = tpl.export.filename;
+        }
+
+        refreshLogoButtons();
+        refreshToggleButtons();
+        updateOutputValues();
+        refreshLayerControls();
+        redraw();
+        pushHistory();
+        scheduleAutoSave();
+        showToast(`Template applied: ${tpl.name}`, 'success');
+      } catch (err) {
+        showToast('Template failed: ' + (err?.message || err), 'error');
+      } finally {
+        if (card) card.classList.remove('is-busy');
+      }
+    }
+
+    function captureTemplate(name) {
+      return {
+        id: `tpl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: name || 'Untitled template',
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        canvas: hasImage ? { width: canvas.width, height: canvas.height, bg: canvasBgColor } : null,
+        filters: {
+          brightness: Number(brightness.value), contrast: Number(contrast.value), saturate: Number(saturate.value),
+          hueRotate: Number(hueRotate.value), sepia: Number(sepiaEl.value), grayscale: Number(grayscaleEl.value),
+          invert: invertColors.checked, blur: Number(imgBlurEl.value), sharpen: Number(sharpenEl.value),
+          temperature: Number(temperatureEl.value), tint: Number(tintEl.value), vignette: Number(vignetteEl.value)
+        },
+        textLayers: textLayers.map(t => {
+          const copy = { ...t };
+          delete copy.id;
+          return copy;
+        }),
+        logo: logoImg.src ? {
+          src: logoImg.src,
+          opacity: Number(logoOpacity.value),
+          scale: Number(logoScale.value),
+          rotate: Number(logoRotate.value),
+          customPos: customLogoPos ? { ...customLogoPos } : null
+        } : null,
+        guides: {
+          center: showCenterGuides.checked, thirds: showThirdsGuides.checked,
+          snap: enableSnap.checked, snapDistance: Number(snapDistance.value)
+        },
+        export: { format: exportFormat.value, quality: Number(exportQuality.value), filename: exportFilename.value }
+      };
+    }
+
+    function askName(title, initial) {
+      return new Promise(resolve => {
+        const overlay = byId('nameModal');
+        const input = byId('nameModalInput');
+        const titleEl = byId('nameModalTitle');
+        const okBtn = byId('nameModalOk');
+        const cancelBtn = byId('nameModalCancel');
+        if (!overlay || !input || !okBtn || !cancelBtn) { resolve(window.prompt(title, initial || '') || null); return; }
+        titleEl.textContent = title;
+        input.value = initial || '';
+        overlay.hidden = false;
+        setTimeout(() => { input.focus(); input.select(); }, 30);
+        const done = value => {
+          overlay.hidden = true;
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          overlay.removeEventListener('click', onBackdrop);
+          input.removeEventListener('keydown', onKey);
+          resolve(value);
+        };
+        const onOk = () => done(input.value.trim() || null);
+        const onCancel = () => done(null);
+        const onBackdrop = ev => { if (ev.target === overlay) done(null); };
+        const onKey = ev => {
+          ev.stopPropagation();
+          if (ev.key === 'Enter') { ev.preventDefault(); onOk(); }
+          if (ev.key === 'Escape') { ev.preventDefault(); onCancel(); }
+        };
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+        overlay.addEventListener('click', onBackdrop);
+        input.addEventListener('keydown', onKey);
+      });
+    }
+
+    async function newTemplateFromCurrent() {
+      const suggested = `Template ${Object.keys(userTemplates).length + 1}`;
+      const name = await askName('Save current look as template', suggested);
+      if (!name) return;
+      const tpl = normalizeTemplate(captureTemplate(name), { newId: true });
+      userTemplates[tpl.id] = tpl;
+      if (persistUserTemplates()) {
+        renderTemplateGallery();
+        showToast(`Template saved: ${tpl.name}`, 'success');
+      } else {
+        delete userTemplates[tpl.id];
+      }
+    }
+
+    async function renameTemplate(id) {
+      const tpl = userTemplates[id];
+      if (!tpl) return;
+      const name = await askName('Rename template', tpl.name);
+      if (!name) return;
+      tpl.name = name.slice(0, 60);
+      tpl.updatedAt = Date.now();
+      persistUserTemplates();
+      renderTemplateGallery();
+      showToast('Template renamed', 'info');
+    }
+
+    function duplicateTemplate(tpl) {
+      if (!tpl) return;
+      const copy = normalizeTemplate({ ...JSON.parse(JSON.stringify(tpl)), id: undefined, name: `${tpl.name} copy` }, { newId: true });
+      userTemplates[copy.id] = copy;
+      if (persistUserTemplates()) {
+        renderTemplateGallery();
+        showToast(`Copied to my templates: ${copy.name}`, 'success');
+      } else {
+        delete userTemplates[copy.id];
+      }
+    }
+
+    function deleteTemplate(id) {
+      const tpl = userTemplates[id];
+      if (!tpl) return;
+      if (!confirm(`Delete template “${tpl.name}”?`)) return;
+      delete userTemplates[id];
+      persistUserTemplates();
+      renderTemplateGallery();
+      showToast('Template deleted', 'info');
+    }
+
+    function downloadJson(filename, data) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function exportTemplate(tpl) {
+      const safe = (tpl.name || 'template').replace(/[^a-zA-Z0-9_\-]+/g, '_').toLowerCase();
+      downloadJson(`${safe}.template.json`, tpl);
+      showToast('Template exported', 'success');
+    }
+
+    async function importTemplatesFromFile(file) {
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        const list = Array.isArray(data) ? data : (Array.isArray(data.templates) ? data.templates : [data]);
+        const added = [];
+        list.forEach(raw => {
+          const tpl = normalizeTemplate(raw, { newId: true });
+          if (tpl) { userTemplates[tpl.id] = tpl; added.push(tpl.id); }
+        });
+        if (!added.length) { showToast('No templates found in that file', 'error'); return; }
+        if (persistUserTemplates()) {
+          renderTemplateGallery();
+          showToast(`Imported ${added.length} template(s)`, 'success');
+        } else {
+          added.forEach(id => delete userTemplates[id]);
+        }
+      } catch (err) {
+        showToast('Import failed: ' + (err?.message || err), 'error');
+      }
+    }
+
+    function migrateLegacyPresets() {
+      try {
+        if (localStorage.getItem(LEGACY_MIGRATED_KEY)) return;
+        const raw = JSON.parse(localStorage.getItem(PRESETS_KEY) || '{}') || {};
+        let migrated = 0;
+        Object.entries(raw).forEach(([name, entry]) => {
+          const c = entry?.data?.controls;
+          if (!c) return;
+          const tpl = normalizeTemplate({
+            name: `${name} (preset)`,
+            filters: {
+              brightness: c.brightness, contrast: c.contrast, saturate: c.saturate, hueRotate: c.hueRotate,
+              sepia: c.sepia, grayscale: c.grayscale, invert: c.invertColors, blur: c.imgBlur, vignette: c.vignette
+            },
+            textLayers: [tplText({
+              text: c.watermarkText, pos: c.textPos, fontFamily: c.fontFamily, color: c.textColor,
+              opacity: Number(c.textOpacity), size: Number(c.textSize), rotation: Number(c.textRotate),
+              strokeColor: c.textStrokeColor, strokeWidth: Number(c.textStrokeWidth),
+              shadowColor: c.textShadowColor, shadowBlur: Number(c.textShadowBlur),
+              shadowX: Number(c.textShadowX), shadowY: Number(c.textShadowY),
+              bgEnabled: Boolean(c.textBgEnabled), bgColor: c.textBgColor,
+              bgOpacity: Number(c.textBgOpacity), bgPadding: Number(c.textBgPadding)
+            })],
+            guides: { center: c.showCenterGuides, thirds: c.showThirdsGuides, snap: c.enableSnap, snapDistance: Number(c.snapDistance) }
+          }, { newId: true });
+          if (tpl) { userTemplates[tpl.id] = tpl; migrated++; }
+        });
+        localStorage.setItem(LEGACY_MIGRATED_KEY, '1');
+        if (migrated) persistUserTemplates();
+      } catch (_) {}
     }
 
     function isPointInRotatedText(px, py, bounds) {
@@ -2248,7 +3032,7 @@
     }
 
     function refreshHistoryButtons() { undoBtn.disabled = historyIndex <= 0; redoBtn.disabled = historyIndex < 0 || historyIndex >= history.length - 1; }
-    function refreshCropButtons() { cropModeBtn.disabled = !hasImage; applyCropBtn.disabled = !cropMode || !cropRect; cancelCropBtn.disabled = !cropMode; cropModeBtn.textContent = cropMode ? 'Crop ON' : 'Crop mode'; refreshWatermarkEditButton(); }
+    function refreshCropButtons() { cropModeBtn.disabled = !hasImage; applyCropBtn.disabled = !cropMode || !cropRect; cancelCropBtn.disabled = !cropMode; cropModeBtn.textContent = cropMode ? 'Crop ON' : 'Crop mode'; if (cropQuickBtn) { cropQuickBtn.disabled = !hasImage; cropQuickBtn.classList.toggle('is-active', cropMode); } refreshWatermarkEditButton(); }
     function refreshLogoButtons() { const hasLogo = Boolean(logoImg.src); removeLogoBtn.disabled = !hasLogo; centerLogoBtn.disabled = !hasLogo; }
 
     function resetControls() {
@@ -2265,6 +3049,7 @@
       exportFormat.value = 'png'; exportQuality.value = 92;
       customTextPos = null; customLogoPos = null; cropMode = false; isCropping = false; cropRect = null; activeSnapGuides = [];
       pickBgColorMode = false; drawToolMode.value = 'none';
+      canvasBgColor = null;
       eyedropperMode = false; eyedropperBtn.textContent = 'Eyedropper';
       cancelAllModes();
       zoomValue = 100; updateCanvasZoom();
@@ -2517,6 +3302,8 @@
       }
       zoomLevelSlider.value = zoomValue;
       outputs.zoomLevel.textContent = zoomValue + '%';
+      if (zoomLabel) zoomLabel.textContent = zoomValue + '%';
+      if (infoZoom) infoZoom.textContent = zoomValue + '%';
     }
 
     // --- Eyedropper ---
@@ -3275,7 +4062,14 @@
       }
 
       if (cropMode && isCropping && cropRect) {
-        cropRect.width = p.x - cropRect.x; cropRect.height = p.y - cropRect.y; refreshCropButtons(); redraw(); return;
+        cropRect.width = p.x - cropRect.x;
+        cropRect.height = p.y - cropRect.y;
+        const ratio = window._cropAspect;
+        if (ratio && ratio !== 'free') {
+          const [aw, ah] = ratio.split(':').map(Number);
+          if (aw && ah) cropRect.height = Math.sign(cropRect.height || 1) * Math.abs(cropRect.width) * (ah / aw);
+        }
+        refreshCropButtons(); redraw(); return;
       }
       if (isDraggingText && textBounds) {
         const ascent = textBounds.ascent || Number(textSize.value) * 0.8;
@@ -3481,6 +4275,7 @@
         const sel = getSelectedLayer();
         const selText = getSelectedTextLayer();
         if (sel) {
+          if (sel.id === 'layer_base') { showToast('Base layer is the photo — use Reset to clear it', 'error'); return; }
           if (sel.locked) { showToast('Unlock layer first', 'error'); return; }
           imageLayers = imageLayers.filter(l => l.id !== sel.id);
           selectedLayerId = imageLayers[imageLayers.length - 1]?.id || null;
@@ -3521,9 +4316,27 @@
     redoBtn.addEventListener('click', redo);
     restoreAutosaveBtn.addEventListener('click', restoreAutoSave);
     clearAutosaveBtn.addEventListener('click', clearAutoSave);
-    savePresetBtn.addEventListener('click', saveCurrentPreset);
-    loadPresetBtn.addEventListener('click', loadSelectedPreset);
-    deletePresetBtn.addEventListener('click', deleteSelectedPreset);
+    // --- Templates wiring ---
+    tplNewBtn.addEventListener('click', newTemplateFromCurrent);
+    tplImportBtn.addEventListener('click', () => tplImportFile.click());
+    tplImportFile.addEventListener('change', async ev => {
+      const file = ev.target.files?.[0];
+      await importTemplatesFromFile(file);
+      tplImportFile.value = '';
+    });
+    tplSearch.addEventListener('input', renderTemplateGallery);
+    tplApplySize.addEventListener('change', () => {
+      try { localStorage.setItem(TPL_SIZE_PREF_KEY, tplApplySize.checked ? '1' : '0'); } catch (_) {}
+    });
+
+    // --- Canvas toolbar wiring ---
+    openBtn.addEventListener('click', () => uploadInput.click());
+    zoomInBtn.addEventListener('click', () => { zoomValue = Math.min(500, zoomValue + 10); updateCanvasZoom(); });
+    zoomOutBtn.addEventListener('click', () => { zoomValue = Math.max(10, zoomValue - 10); updateCanvasZoom(); });
+    zoomFitBtn.addEventListener('click', () => { zoomValue = 100; updateCanvasZoom(); });
+    cropQuickBtn.addEventListener('click', () => { if (!hasImage) return; startCropMode(); });
+    newSquareBtn.addEventListener('click', () => createBlankCanvas(1080, 1080));
+
     watermarkEditBtn.addEventListener('click', () => {
       if (!hasImage) return;
       if (cropMode) { cropMode = false; isCropping = false; cropRect = null; refreshCropButtons(); }
@@ -3531,14 +4344,6 @@
       drawToolMode.value = 'none';
       setWatermarkEditMode(!watermarkEditMode);
     });
-    editAllBtn.addEventListener('click', () => applySectionFilter('all'));
-    editImageBtn.addEventListener('click', () => applySectionFilter('image'));
-    editWatermarkBtn.addEventListener('click', () => applySectionFilter('watermark'));
-    editGuidesBtn.addEventListener('click', () => applySectionFilter('guides'));
-    editExportBtn.addEventListener('click', () => applySectionFilter('export'));
-    basicModeBtn.addEventListener('click', () => applyEditorMode('basic'));
-    advancedModeBtn.addEventListener('click', () => applyEditorMode('advanced'));
-    presetSelect.addEventListener('change', () => { if (presetSelect.value) presetName.value = presetSelect.value; });
     cropModeBtn.addEventListener('click', startCropMode);
     applyCropBtn.addEventListener('click', applyCrop);
     cancelCropBtn.addEventListener('click', cancelCropMode);
@@ -3556,7 +4361,7 @@
     // Eyedropper hex copy on click
     eyedropperHex.addEventListener('click', () => {
       const hex = eyedropperHex.textContent;
-      if (hex && hex !== '#000000' || eyedropperMode) {
+      if ((hex && hex !== '#000000') || eyedropperMode) {
         navigator.clipboard.writeText(hex).then(() => showToast(`Copied ${hex}`, 'success')).catch(() => {});
       }
     });
@@ -3573,23 +4378,15 @@
       });
     });
 
-    // Update crop to respect aspect ratio
-    const origPointerMove = canvas.listeners?.('pointermove')?.[0];
-    canvas.addEventListener('pointermove', evt => {
-      if (cropMode && isCropping && cropRect && window._cropAspect && window._cropAspect !== 'free') {
-        const p = getCanvasPoint(evt);
-        cropRect.width = p.x - cropRect.x;
-        const [aw, ah] = window._cropAspect.split(':').map(Number);
-        cropRect.height = cropRect.width * (ah / aw);
-        refreshCropButtons(); redraw();
-      }
-    });
-
     // Ctrl+S to download
     window.addEventListener('keydown', evt => {
       if ((evt.ctrlKey || evt.metaKey) && evt.key === 's') {
         evt.preventDefault();
         if (hasImage) downloadBtn.click();
+      }
+      if ((evt.ctrlKey || evt.metaKey) && evt.key === 'o') {
+        evt.preventDefault();
+        uploadInput.click();
       }
       // Escape cancels current mode
       if (evt.key === 'Escape') {
@@ -3620,8 +4417,6 @@
     });
 
     // Reset new filter controls
-    const origResetControls = resetControls;
-    // Already handled in resetControls - just ensure new controls are reset too
     sharpenEl.value = 0; temperatureEl.value = 0; tintEl.value = 0;
 
     // --- Range slider colored track ---
@@ -3673,14 +4468,6 @@
     });
     canvas.addEventListener('pointerleave', () => { infoMouse.textContent = '—'; });
 
-    // Override loadMainImageFromDataUrl to show info bar
-    const _origLoadMain = loadMainImageFromDataUrl;
-    // Patch redraw to update info bar
-    const _origRedraw = redraw;
-
-    // Update info bar whenever output values change
-    const _origUpdateOutput = updateOutputValues;
-
     // --- Built-in quick presets ---
     const builtinPresets = {
       auto: () => { autoEnhance(); },
@@ -3723,24 +4510,6 @@
         if (builtinPresets[key]) builtinPresets[key]();
       });
     });
-
-    // --- Layer alignment ---
-    function alignLayerTo(alignment) {
-      const selected = getSelectedLayer();
-      if (!selected || !hasImage) return;
-      const b = layerBoundsMap.get(selected.id);
-      if (!b) return;
-      const halfW = b.width / 2, halfH = b.height / 2;
-      switch (alignment) {
-        case 'left': selected.x = halfW; break;
-        case 'center-h': selected.x = canvas.width / 2; break;
-        case 'right': selected.x = canvas.width - halfW; break;
-        case 'top': selected.y = halfH; break;
-        case 'center-v': selected.y = canvas.height / 2; break;
-        case 'bottom': selected.y = canvas.height - halfH; break;
-      }
-      redraw(); pushHistory(); scheduleAutoSave();
-    }
 
     // --- Layer alignment ---
     function alignLayerTo(alignment) {
@@ -3898,7 +4667,9 @@
 
       // 6. Delete Layer
       menu.appendChild(ctxItem('🗑️', 'Delete Layer', () => {
-        if (!selLayer || selLayer.locked) { if (selLayer?.locked) showToast('Unlock layer first', 'error'); return; }
+        if (!selLayer) return;
+        if (selLayer.id === 'layer_base') { showToast('Base layer is the photo — use Reset to clear it', 'error'); return; }
+        if (selLayer.locked) { showToast('Unlock layer first', 'error'); return; }
         imageLayers = imageLayers.filter(l => l.id !== selLayer.id);
         selectedLayerId = imageLayers[imageLayers.length - 1]?.id || null;
         pickBgColorMode = false;
@@ -4060,16 +4831,15 @@
     }
 
     // --- Init ---
+    loadUserTemplates();
+    migrateLegacyPresets();
+    initTabs();
+    renderTemplateGallery();
     refreshToggleButtons(); refreshHistoryButtons(); refreshCropButtons(); refreshLogoButtons();
     refreshWatermarkEditButton(); refreshLayerControls(); renderLayersPanel();
-    loadPresets(); renderPresetOptions(); refreshAutoSaveButtons();
+    refreshAutoSaveButtons();
     updateOutputValues(); refreshDropHint(); updateInfoBar();
-    applySectionFilter('all'); applyEditorMode('basic');
     if (localStorage.getItem(AUTO_SAVE_KEY)) restoreAutoSave();
-
-    // Update info bar on image load
-    const origImgOnload = null;
-    setInterval(updateInfoBar, 500);
   </script>
 </body>
 </html>
