@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Radar — BlackAngelSK</title>
+  <meta name="description" content="Live animated weather radar — 2 hours of past frames plus nowcast, cloud cover, anywhere in the world.">
+  <link rel="icon" href="../logo-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --green: #00ff00;
+      --green-mid: #00cc00;
+      --green-dim: #006600;
+      --green-glow: rgba(0, 255, 0, 0.18);
+      --bg: #000;
+      --panel: rgba(4, 10, 4, 0.9);
+      --border: #00ff00;
+      --input-bg: #0b0f0b;
+      --warn: #ffcc00;
+      --header-h: 54px;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: var(--bg);
+      color: var(--green);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Header ─────────────────────────────────── */
+    header {
+      flex: 0 0 auto;
+      height: var(--header-h);
+      background: #111;
+      border-bottom: 2px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 1200;
+    }
+    header a { color: var(--green); text-decoration: none; }
+    header a:hover { text-decoration: underline; }
+    header .sep { color: var(--green-dim); }
+    header .title { color: var(--green-mid); font-size: 13px; letter-spacing: 2px; }
+    header .spacer { flex: 1; }
+    header .status {
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--green-dim);
+      font-weight: normal;
+      text-transform: none;
+      white-space: nowrap;
+    }
+    header .status b { color: var(--green-mid); font-weight: normal; }
+    header .status.err { color: var(--warn); }
+    header .status.err b { color: var(--warn); }
+
+    /* ── Stage ──────────────────────────────────── */
+    .stage { position: relative; flex: 1 1 auto; min-height: 0; }
+    #map { position: absolute; inset: 0; background: #000; }
+
+    /* Scanline flavour over the map, very subtle */
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 400;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 255, 0, 0.035) 0px,
+        rgba(0, 255, 0, 0.035) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      mix-blend-mode: screen;
+    }
+
+    /* ── Leaflet skin ───────────────────────────── */
+    .leaflet-container { background: #000; font-family: 'Courier New', monospace; }
+    .leaflet-control-attribution {
+      background: rgba(0, 0, 0, 0.72) !important;
+      color: var(--green-dim) !important;
+      font-size: 10px !important;
+    }
+    .leaflet-control-attribution a { color: var(--green-mid) !important; }
+    .leaflet-bar a,
+    .leaflet-bar a:hover {
+      background: rgba(0, 0, 0, 0.85);
+      color: var(--green);
+      border-bottom-color: var(--green-dim);
+    }
+    .leaflet-bar a:hover { background: var(--green); color: #000; }
+    .leaflet-bar { border: 1px solid var(--green); }
+    .leaflet-tile { transition: opacity 0.22s linear; }
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+      background: #051005;
+      color: var(--green);
+      border: 1px solid var(--green);
+      border-radius: 0;
+      box-shadow: 0 0 12px var(--green-glow);
+    }
+    .leaflet-popup-content { margin: 8px 12px; font-size: 12px; letter-spacing: 1px; }
+    .leaflet-popup-close-button { color: var(--green) !important; }
+
+    /* ── Control panel ──────────────────────────── */
+    .panel {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 272px;
+      max-height: calc(100% - 130px);
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--green);
+      box-shadow: 0 0 16px var(--green-glow);
+      backdrop-filter: blur(3px);
+      z-index: 900;
+      font-size: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--green-dim) transparent;
+    }
+    .panel::-webkit-scrollbar { width: 8px; }
+    .panel::-webkit-scrollbar-thumb { background: var(--green-dim); }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--green-dim);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--green-mid);
+      background: #0a0f0a;
+    }
+    .panel-body { padding: 10px; display: flex; flex-direction: column; gap: 12px; }
+
+    .panel-close {
+      display: none;
+      background: none;
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1;
+      padding: 3px 7px;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .panel-close:hover { background: var(--green); color: #000; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label,
+    .field .lbl {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--green-dim);
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--green-dim);
+      color: var(--green);
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      padding: 6px 8px;
+      outline: none;
+      border-radius: 0;
+      appearance: none;
+    }
+    input[type="text"]:focus,
+    select:focus { border-color: var(--green); box-shadow: 0 0 6px var(--green-glow); }
+    select { cursor: pointer; }
+
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    button {
+      flex: 1;
+      min-width: 0;
+      background: #0d140d;
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 7px 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      border-radius: 0;
+    }
+    button:hover:not(:disabled) { background: var(--green); color: #000; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button:focus-visible { outline: 2px dashed var(--green); outline-offset: 2px; }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--green-mid);
+      user-select: none;
+    }
+    .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+    .toggle .box {
+      width: 13px; height: 13px;
+      border: 1px solid var(--green);
+      background: var(--input-bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .toggle .box::after {
+      content: "";
+      width: 7px; height: 7px;
+      background: var(--green);
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    .toggle input:checked + .box::after { opacity: 1; }
+    .toggle input:focus-visible + .box { outline: 2px dashed var(--green); outline-offset: 2px; }
+    .toggle input:disabled + .box { opacity: 0.35; }
+    .toggle.disabled { opacity: 0.45; cursor: not-allowed; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      background: var(--green-dim);
+    }
+    input[type="range"]::-moz-range-track { height: 3px; background: var(--green-dim); }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 11px; height: 15px;
+      margin-top: -6px;
+      background: var(--green);
+      border: none;
+      border-radius: 0;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 11px; height: 15px;
+      background: var(--green);
+      border: none;
+      border-radius: 0;
+    }
+    input[type="range"]:focus-visible { outline: 1px dashed var(--green); outline-offset: 3px; }
+
+    /* Search suggestions */
+    .results {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--green-dim);
+      border-top: none;
+      max-height: 148px;
+      overflow-y: auto;
+      display: none;
+      background: #051005;
+    }
+    .results.open { display: block; }
+    .results li {
+      padding: 6px 8px;
+      font-size: 11px;
+      line-height: 1.35;
+      cursor: pointer;
+      border-bottom: 1px dotted #0a2a0a;
+      color: var(--green-mid);
+    }
+    .results li:last-child { border-bottom: none; }
+    .results li:hover,
+    .results li.active { background: var(--green); color: #000; }
+    .results li.empty { cursor: default; color: var(--green-dim); }
+    .results li.empty:hover { background: transparent; color: var(--green-dim); }
+
+    .hint {
+      font-size: 10px;
+      color: var(--green-dim);
+      line-height: 1.4;
+      letter-spacing: 0.5px;
+    }
+    .hint a { color: var(--green-mid); }
+
+    /* ── Timeline ───────────────────────────────── */
+    .timeline {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: min(700px, calc(100% - 320px));
+      min-width: 260px;
+      background: var(--panel);
+      border: 1px solid var(--green);
+      box-shadow: 0 0 16px var(--green-glow);
+      backdrop-filter: blur(3px);
+      padding: 8px 12px 6px;
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .play-btn {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 30px;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .track { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 10px;
+      color: var(--green-dim);
+      letter-spacing: 1px;
+    }
+    .time-row .now { color: var(--green); font-size: 12px; letter-spacing: 1px; }
+    .time-row .now .badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 5px;
+      font-size: 9px;
+      background: var(--warn);
+      color: #000;
+      letter-spacing: 1px;
+    }
+    .time-row .now .badge.past { background: #0d140d; color: var(--green-dim); border: 1px solid var(--green-dim); }
+
+    .speed {
+      flex: 0 0 auto;
+      background: var(--input-bg);
+      border: 1px solid var(--green-dim);
+      color: var(--green);
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      padding: 4px 2px;
+      cursor: pointer;
+      appearance: none;
+      width: 52px;
+      text-align: center;
+    }
+
+    /* ── Legend ─────────────────────────────────── */
+    .legend {
+      position: absolute;
+      left: 14px;
+      bottom: 18px;
+      background: var(--panel);
+      border: 1px solid var(--green-dim);
+      padding: 7px 9px 5px;
+      z-index: 900;
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: var(--green-dim);
+      backdrop-filter: blur(3px);
+    }
+    .legend .bar {
+      height: 8px;
+      width: 168px;
+      background: linear-gradient(to right,
+        #00a8ff 0%, #00d4ff 12%, #00ff88 30%, #7cff00 45%,
+        #ffff00 60%, #ff9900 72%, #ff2200 85%, #b400c8 100%);
+      border: 1px solid #0a2a0a;
+      margin-bottom: 3px;
+    }
+    .legend .ticks {
+      display: flex;
+      justify-content: space-between;
+      width: 168px;
+    }
+    .legend .cap { margin-top: 3px; color: var(--green-dim); }
+
+    .noscript {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.85);
+      color: var(--warn);
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+      padding: 20px;
+      z-index: 1100;
+    }
+    .noscript a { color: var(--green); }
+
+    /* ── HUD ────────────────────────────────────── */
+    .hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 900;
+      background: var(--panel);
+      border: 1px solid var(--green-dim);
+      padding: 5px 9px;
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: var(--green-dim);
+      pointer-events: none;
+      backdrop-filter: blur(3px);
+    }
+    .hud b { color: var(--green-mid); font-weight: normal; }
+
+    .panel-toggle { display: none; }
+
+    /* ── Mobile ─────────────────────────────────── */
+    @media (max-width: 820px) {
+      header {
+        padding: 0 8px;
+        font-size: 12px;
+        gap: 5px;
+        flex-wrap: nowrap;
+        overflow: hidden;
+      }
+      header .status { display: none; }   /* the panel already shows the feed state */
+      header a {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      header .title { font-size: 9px; letter-spacing: 1px; white-space: nowrap; }
+
+      .hud { display: none; }
+
+      .panel {
+        top: 8px;
+        right: 8px;
+        left: 8px;
+        width: auto;
+        max-height: 52%;
+        display: none;
+      }
+      .panel.open { display: block; }
+
+      .panel-toggle {
+        display: block;
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 1000;
+        width: auto;
+        padding: 8px 12px;
+        background: rgba(0, 0, 0, 0.88);
+        border: 1px solid var(--green);
+        color: var(--green);
+        font-size: 11px;
+        letter-spacing: 1px;
+        cursor: pointer;
+        flex: 0 0 auto;
+      }
+      .panel.open + .panel-toggle { display: none; }
+      .panel-close { display: block; }
+      body.panel-open .timeline { display: none; }
+
+      .timeline {
+        width: calc(100% - 16px);
+        bottom: 30px;
+        left: 8px;
+        transform: none;
+        padding: 6px 8px 4px;
+        gap: 6px;
+      }
+      .legend { display: none; }
+      .leaflet-control-attribution { font-size: 8px !important; max-width: 100%; }
+      .leaflet-control-zoom { display: none; }   /* pinch-zoom instead; avoids clashing with the timeline */
+      .play-btn { width: 30px; height: 26px; font-size: 11px; }
+      .time-row .now { font-size: 10px; }
+      .time-row .edges { display: none; }
+      .speed { width: 44px; font-size: 9px; padding: 3px 1px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .leaflet-tile { transition: none; }
+      .stage::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../">BlackAngelSK.github.io</a>
+    <span class="sep">/</span>
+    <span class="title">Weather Radar</span>
+    <span class="spacer"></span>
+    <span class="status" id="status">booting radar feed…</span>
+  </header>
+
+  <div class="stage">
+    <div id="map" aria-label="Weather radar map"></div>
+
+    <noscript>
+      <div class="noscript">
+        The radar needs JavaScript (and WebGL-free canvas maps) to draw the animation.<br>
+        Live frames: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">rainviewer.com</a>
+      </div>
+    </noscript>
+
+    <div class="hud" id="hud">LAT <b id="hud-lat">—</b> · LON <b id="hud-lon">—</b> · Z <b id="hud-zoom">—</b></div>
+
+    <aside class="panel" id="panel" aria-label="Radar controls">
+      <div class="panel-head">
+        <span>Radar Console</span>
+        <span style="display:flex;align-items:center;gap:8px;">
+          <span id="panel-head-note" style="color:#006600;">LIVE</span>
+          <button type="button" class="panel-close" id="panel-close" aria-label="Close controls">✕</button>
+        </span>
+      </div>
+      <div class="panel-body">
+        <div class="field">
+          <label for="search">Location</label>
+          <input type="text" id="search" placeholder="City, address, coords…" autocomplete="off" spellcheck="false">
+          <ul class="results" id="results" role="listbox" aria-label="Search results"></ul>
+          <div class="btn-row">
+            <button type="button" id="locate" title="Use my current position">◎ My Location</button>
+            <button type="button" id="reset-view" title="Reset zoom to whole region">⤢ Fit</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="lbl">Radar opacity</span>
+          <input type="range" id="opacity" min="10" max="100" step="5" value="70" aria-label="Radar opacity">
+        </div>
+
+        <div class="field">
+          <label for="scheme">Colour scheme</label>
+          <select id="scheme">
+            <option value="2">Universal Blue</option>
+            <option value="4">The Weather Channel</option>
+            <option value="6">NEXRAD Level-III</option>
+            <option value="7">Rainbow SELEX-IS</option>
+            <option value="8">Dark Sky</option>
+            <option value="3">TITAN</option>
+            <option value="1">Original</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="basemap">Basemap</label>
+          <select id="basemap">
+            <option value="dark">Dark (Esri)</option>
+            <option value="light">Light (Esri)</option>
+            <option value="osm">OpenStreetMap</option>
+            <option value="sat">Satellite imagery</option>
+            <option value="none">None (radar only)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span class="lbl">Layers</span>
+          <label class="toggle"><input type="checkbox" id="clouds"><span class="box"></span>Cloud cover (satellite)</label>
+          <label class="toggle"><input type="checkbox" id="smooth" checked><span class="box"></span>Smooth tiles</label>
+          <label class="toggle"><input type="checkbox" id="snow" checked><span class="box"></span>Show snow separately</label>
+          <label class="toggle"><input type="checkbox" id="labels" checked><span class="box"></span>Place labels</label>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="share">🔗 Copy link</button>
+          <button type="button" id="refresh">↻ Refresh</button>
+        </div>
+
+        <div class="hint">
+          Radar &copy; <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> ·
+          Maps &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>,
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a> contributors<br>
+          Keys: <b>Space</b> play/pause · <b>←/→</b> step frame
+        </div>
+      </div>
+    </aside>
+    <button type="button" class="panel-toggle" id="panel-toggle" aria-controls="panel" aria-expanded="false">☰ Controls</button>
+
+    <div class="legend" aria-hidden="true">
+      <div class="bar"></div>
+      <div class="ticks"><span>light</span><span>moderate</span><span>heavy</span><span>hail</span></div>
+      <div class="cap">precipitation intensity</div>
+    </div>
+
+    <div class="timeline" id="timeline">
+      <button type="button" class="play-btn" id="play" title="Play / pause (Space)" aria-label="Play or pause animation">❚❚</button>
+      <div class="track">
+        <div class="time-row">
+          <span class="now" id="frame-time">--:--<span class="badge" id="frame-badge">NOW</span></span>
+          <span class="edges" id="frame-range"></span>
+        </div>
+        <input type="range" id="scrub" min="0" max="0" step="1" value="0" aria-label="Radar frame">
+      </div>
+      <select class="speed" id="speed" aria-label="Animation speed" title="Animation speed">
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    /* ── Config ─────────────────────────────────────── */
+    const API = 'https://api.rainviewer.com/public/weather-maps.json';
+    const REFRESH_MS = 5 * 60 * 1000;      // refetch the frame index every 5 min
+    const STEP_MS = 420;                    // per-frame dwell at 1×
+    const LOOP_DWELL_MS = 1100;             // pause on the last frame before looping
+    const DEFAULT_VIEW = { lat: 48.7164, lon: 19.4869, zoom: 6 }; // central Slovakia
+
+    const state = {
+      frames: [],          // [{ time, path, kind: 'past'|'nowcast' }]
+      index: 0,
+      playing: true,
+      speed: 1,
+      opacity: 0.7,
+      scheme: 2,
+      smooth: 1,
+      snow: 1,
+      cloudsOn: false,
+      cloudsFrame: null,
+      data: null,
+      layerCache: new Map(),
+      activeLayer: null,
+      timer: null,
+      throttled: false,
+      resumeAfterThrottle: false,
+      lastLoad: 0
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+    /* ── Map ────────────────────────────────────────── */
+    const hash = parseHash();
+    const start = hash || DEFAULT_VIEW;
+
+    const map = L.map('map', {
+      center: [start.lat, start.lon],
+      zoom: start.zoom,
+      minZoom: 2,
+      maxZoom: 13,
+      zoomControl: false,
+      worldCopyJump: true,
+      preferCanvas: true
+    });
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    map.createPane('basemap');
+    map.getPane('basemap').style.zIndex = 200;
+    map.createPane('radar');
+    map.getPane('radar').style.zIndex = 350;
+    map.createPane('clouds');
+    map.getPane('clouds').style.zIndex = 320;
+    map.getPane('clouds').style.pointerEvents = 'none';
+
+    /* ── Basemaps (all keyless, free-tier services) ─── */
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
+    const ESRI_ATTR = 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
+
+    const basemaps = {
+      dark: L.tileLayer(`${ESRI}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
+        maxZoom: 16, pane: 'basemap', attribution: ESRI_ATTR
+      }),
+      light: L.tileLayer(`${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
+        maxZoom: 16, pane: 'basemap', attribution: ESRI_ATTR
+      }),
+      osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, pane: 'basemap',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }),
+      sat: L.tileLayer(`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`, {
+        maxZoom: 17, pane: 'basemap',
+        attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
+      }),
+      none: null
+    };
+
+    // label overlay per basemap (OSM already bakes its own labels in)
+    const labelLayers = {
+      dark: L.tileLayer(`${ESRI}/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, {
+        maxZoom: 16, pane: 'basemap', opacity: 0.95
+      }),
+      light: L.tileLayer(`${ESRI}/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, {
+        maxZoom: 16, pane: 'basemap', opacity: 0.95
+      }),
+      sat: L.tileLayer(`${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`, {
+        maxZoom: 17, pane: 'basemap', opacity: 0.9
+      })
+    };
+    let labelLayer = null;
+    let currentBasemapKey = 'dark';
+    let currentBasemap = basemaps.dark.addTo(map);
+
+    function renderLabels() {
+      if (labelLayer && map.hasLayer(labelLayer)) map.removeLayer(labelLayer);
+      labelLayer = null;
+      if (!$('labels').checked) return;
+      const l = labelLayers[currentBasemapKey];
+      if (!l) return;
+      labelLayer = l;
+      l.addTo(map);
+    }
+
+    function setBasemap(key) {
+      if (currentBasemap) { map.removeLayer(currentBasemap); currentBasemap = null; }
+      currentBasemapKey = key;
+      const layer = basemaps[key];
+      if (layer) {
+        layer.addTo(map);
+        currentBasemap = layer;
+      }
+      renderLabels();
+    }
+
+    /* ── Location marker ────────────────────────────── */
+    let marker = null;
+    function markLocation(lat, lon, label) {
+      if (marker) map.removeLayer(marker);
+      marker = L.circleMarker([lat, lon], {
+        radius: 7, color: '#00ff00', weight: 2, fillColor: '#00ff00', fillOpacity: 0.25,
+        pane: 'radar'
+      }).addTo(map);
+      if (label) marker.bindPopup(label).openPopup();
+    }
+
+    /* ── RainViewer feed ────────────────────────────── */
+    const statusEl = $('status');
+
+    function setStatus(text, isErr) {
+      statusEl.innerHTML = text;
+      statusEl.classList.toggle('err', !!isErr);
+    }
+
+    function tileUrl(frame, scheme, smooth, snow) {
+      const d = state.data;
+      return `${d.host}${frame.path}/512/{z}/{x}/{y}/${scheme}/${smooth}_${snow}.png`;
+    }
+
+    function layerFor(frame) {
+      const key = `${frame.path}|${state.scheme}|${state.smooth}_${state.snow}`;
+      if (state.layerCache.has(key)) return state.layerCache.get(key);
+      const layer = L.tileLayer(tileUrl(frame, state.scheme, state.smooth, state.snow), {
+        tileSize: 512,       // 512 px tiles = a quarter of the requests (server rate limit)
+        zoomOffset: -1,
+        opacity: 0,
+        pane: 'radar',
+        maxNativeZoom: 11,
+        maxZoom: 13,
+        zIndex: 10,
+        attribution: '&copy; <a href="https://www.rainviewer.com/api.html" target="_blank" rel="noopener">RainViewer</a>'
+      });
+      layer.on('tileerror', onTileError);
+      state.layerCache.set(key, layer);
+      return layer;
+    }
+
+    /* ── Rate-limit guard ───────────────────────────── */
+    let tileErrorTimes = [];
+    function onTileError() {
+      const now = Date.now();
+      tileErrorTimes.push(now);
+      tileErrorTimes = tileErrorTimes.filter((t) => now - t < 15000);
+      if (tileErrorTimes.length >= 8 && !state.throttled) {
+        state.throttled = true;
+        state.resumeAfterThrottle = state.playing;
+        state.playing = false;
+        updatePlayButton();
+        clearTimer();
+        setStatus('tile server throttled (HTTP 429) — paused, retrying in 60s', true);
+        setTimeout(() => {
+          state.throttled = false;
+          tileErrorTimes = [];
+          dropCache();
+          loadFeed(true);
+        }, 60000);
+      }
+    }
+
+    function dropCache() {
+      for (const l of state.layerCache.values()) {
+        if (map.hasLayer(l)) map.removeLayer(l);
+      }
+      state.layerCache.clear();
+      state.activeLayer = null;
+    }
+
+    function buildFrames(json) {
+      const frames = [];
+      const past = (json.radar && json.radar.past) || [];
+      const now = (json.radar && json.radar.nowcast) || [];
+      for (const f of past) frames.push({ time: f.time, path: f.path, kind: 'past' });
+      for (const f of now) frames.push({ time: f.time, path: f.path, kind: 'nowcast' });
+      return frames;
+    }
+
+    function loadFeed(isManual) {
+      const keepPath = state.frames[state.index] ? state.frames[state.index].path : null;
+      const wasPlaying = state.playing;
+
+      return fetch(API + (isManual ? '?t=' + Date.now() : ''), { cache: 'no-store' })
+        .then((r) => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then((json) => {
+          const frames = buildFrames(json);
+          if (!frames.length) throw new Error('no radar frames in feed');
+
+          state.data = json;
+          state.frames = frames;
+          state.lastLoad = Date.now();
+
+          // keep the same frame if it survived the refresh, else jump to the newest past frame
+          let idx = keepPath ? frames.findIndex((f) => f.path === keepPath) : -1;
+          if (idx < 0) {
+            idx = Math.max(0, frames.filter((f) => f.kind === 'past').length - 1);
+          }
+
+          // satellite clouds (usually a separate, slower cadence)
+          const ir = (json.satellite && json.satellite.infrared) || [];
+          state.cloudsFrame = ir.length ? ir[ir.length - 1] : null;
+          const cloudsBox = $('clouds');
+          cloudsBox.disabled = !state.cloudsFrame;
+          cloudsBox.closest('.toggle').classList.toggle('disabled', !state.cloudsFrame);
+          if (!state.cloudsFrame && state.cloudsOn) {
+            state.cloudsOn = false;
+            cloudsBox.checked = false;
+            if (cloudLayer) map.removeLayer(cloudLayer);
+          }
+
+          state.throttled = false;
+          tileErrorTimes = [];
+          dropCache();
+          renderClouds();
+
+          $('scrub').max = String(frames.length - 1);
+          state.index = idx;
+          setFrame(idx, true);
+          updateRange();
+          updateStatusLine();
+
+          state.playing = wasPlaying || (state.resumeAfterThrottle && !state.throttled);
+          state.resumeAfterThrottle = false;
+          updatePlayButton();
+          scheduleTick();
+
+          const pastCount = frames.filter((f) => f.kind === 'past').length;
+          setStatus(`<b>${pastCount}</b> radar frames · <b>${frames.length - pastCount}</b> nowcast · updated <b>${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</b>`);
+        })
+        .catch((err) => {
+          setStatus('radar feed unavailable — ' + err.message + ' · retrying in 60s', true);
+          setTimeout(() => loadFeed(true), 60000);
+        });
+    }
+
+    /* ── Clouds overlay ─────────────────────────────── */
+    let cloudLayer = null;
+    function renderClouds() {
+      if (cloudLayer) { map.removeLayer(cloudLayer); cloudLayer = null; }
+      if (!state.cloudsOn || !state.cloudsFrame || !state.data) return;
+      const d = state.data;
+      cloudLayer = L.tileLayer(`${d.host}${state.cloudsFrame.path}/512/{z}/{x}/{y}/0/0_0.png`, {
+        tileSize: 512,
+        zoomOffset: -1,
+        opacity: 0.45,
+        pane: 'clouds',
+        maxNativeZoom: 11,
+        maxZoom: 13,
+        attribution: '&copy; RainViewer'
+      }).addTo(map);
+    }
+
+    /* ── Frame switching ────────────────────────────── */
+    function setFrame(idx, immediate) {
+      const n = state.frames.length;
+      if (!n) return;
+      idx = ((idx % n) + n) % n;
+      state.index = idx;
+
+      const frame = state.frames[idx];
+      const layer = layerFor(frame);
+
+      if (!map.hasLayer(layer)) {
+        layer.setOpacity(0);
+        layer.addTo(map);
+      }
+      // slight delay on first paint so Leaflet can attach tiles before we fade in
+      if (immediate) layer.setOpacity(state.opacity);
+      else requestAnimationFrame(() => layer.setOpacity(state.opacity));
+
+      state.activeLayer = layer;
+
+      for (const [key, l] of state.layerCache) {
+        if (l === layer) continue;
+        if (!map.hasLayer(l)) continue;
+        l.setOpacity(0);
+        setTimeout(() => {
+          const stillCurrent = state.frames[state.index] &&
+            state.layerCache.get(`${state.frames[state.index].path}|${state.scheme}|${state.smooth}_${state.snow}`) === l;
+          if (!stillCurrent && map.hasLayer(l)) map.removeLayer(l);
+        }, 320);
+      }
+
+      $('scrub').value = String(idx);
+      updateFrameLabel();
+    }
+
+    function updateFrameLabel() {
+      const f = state.frames[state.index];
+      const el = $('frame-time');
+      if (!f) { el.textContent = '--:--'; return; }
+      const t = new Date(f.time * 1000);
+      const hhmm = t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const lastPast = state.frames.filter((x) => x.kind === 'past').pop();
+      const ref = lastPast ? lastPast.time : f.time;
+      const delta = Math.round((f.time - ref) / 60);
+      const rel = delta === 0 ? 'NOW' : (delta > 0 ? `+${delta}m` : `${delta}m`);
+
+      el.innerHTML = `${hhmm}<span class="badge${f.kind === 'past' ? ' past' : ''}">${f.kind === 'nowcast' ? 'FORECAST ' + rel : rel}</span>`;
+    }
+
+    function updateRange() {
+      const frames = state.frames;
+      if (!frames.length) return;
+      const fmt = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      $('frame-range').textContent = `${fmt(frames[0].time)} → ${fmt(frames[frames.length - 1].time)}`;
+    }
+
+    function updateStatusLine() {
+      const pastCount = state.frames.filter((f) => f.kind === 'past').length;
+      $('panel-head-note').textContent = pastCount ? 'LIVE' : 'STALE';
+      $('panel-head-note').style.color = pastCount ? '#006600' : '#ffcc00';
+    }
+
+    /* ── Playback ───────────────────────────────────── */
+    function clearTimer() {
+      if (state.timer) { clearTimeout(state.timer); state.timer = null; }
+    }
+
+    function scheduleTick() {
+      clearTimer();
+      if (!state.playing || state.frames.length < 2) return;
+      const n = state.frames.length;
+      const atEnd = state.index >= n - 1;
+      const wait = atEnd ? LOOP_DWELL_MS / state.speed : STEP_MS / state.speed;
+      state.timer = setTimeout(() => {
+        if (!state.playing) return;
+        setFrame(atEnd ? 0 : state.index + 1);
+        scheduleTick();
+      }, wait);
+    }
+
+    function updatePlayButton() {
+      const b = $('play');
+      b.textContent = state.playing ? '❚❚' : '▶';
+      b.setAttribute('aria-label', state.playing ? 'Pause animation' : 'Play animation');
+    }
+
+    function setPlaying(on) {
+      state.playing = !!on && state.frames.length > 1;
+      updatePlayButton();
+      scheduleTick();
+    }
+
+    /* ── URL hash ───────────────────────────────────── */
+    function parseHash() {
+      if (!location.hash || location.hash.length < 3) return null;
+      const p = new URLSearchParams(location.hash.slice(1));
+      const lat = parseFloat(p.get('lat'));
+      const lon = parseFloat(p.get('lon'));
+      const z = parseInt(p.get('z'), 10);
+      if (!isFinite(lat) || !isFinite(lon)) return null;
+      return {
+        lat: clamp(lat, -85, 85),
+        lon: clamp(lon, -180, 180),
+        zoom: isFinite(z) ? clamp(z, 2, 13) : 7
+      };
+    }
+
+    function writeHash() {
+      const c = map.getCenter();
+      const p = new URLSearchParams({
+        lat: c.lat.toFixed(4),
+        lon: c.lng.toFixed(4),
+        z: String(map.getZoom())
+      });
+      history.replaceState(null, '', '#' + p.toString());
+    }
+
+    /* ── HUD ────────────────────────────────────────── */
+    function updateHud() {
+      const c = map.getCenter();
+      $('hud-lat').textContent = c.lat.toFixed(3);
+      $('hud-lon').textContent = c.lng.toFixed(3);
+      $('hud-zoom').textContent = String(map.getZoom());
+    }
+
+    /* ── Search (Nominatim) ─────────────────────────── */
+    const searchEl = $('search');
+    const resultsEl = $('results');
+    let searchTimer = null;
+    let searchAbort = null;
+    let activeResult = -1;
+
+    function closeResults() {
+      resultsEl.classList.remove('open');
+      resultsEl.innerHTML = '';
+      activeResult = -1;
+    }
+
+    function showMessage(msg) {
+      resultsEl.innerHTML = '<li class="empty">' + msg + '</li>';
+      resultsEl.classList.add('open');
+    }
+
+    function geocode(q) {
+      if (searchAbort) searchAbort.abort();
+      searchAbort = new AbortController();
+      const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=' + encodeURIComponent(q);
+      showMessage('searching…');
+
+      fetch(url, { signal: searchAbort.signal, headers: { 'Accept': 'application/json' } })
+        .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then((list) => {
+          if (!list.length) { showMessage('no match — try "city, country"'); return; }
+          resultsEl.innerHTML = '';
+          list.forEach((item) => {
+            const li = document.createElement('li');
+            li.setAttribute('role', 'option');
+            li.dataset.lat = item.lat;
+            li.dataset.lon = item.lon;
+            li.dataset.name = item.display_name;
+            li.textContent = item.display_name;
+            li.addEventListener('click', () => pickResult(li));
+            resultsEl.appendChild(li);
+          });
+          resultsEl.classList.add('open');
+          activeResult = -1;
+        })
+        .catch((err) => {
+          if (err.name === 'AbortError') return;
+          showMessage('search failed (' + err.message + ')');
+        });
+    }
+
+    function pickResult(li) {
+      const lat = parseFloat(li.dataset.lat);
+      const lon = parseFloat(li.dataset.lon);
+      const name = li.dataset.name || '';
+      closeResults();
+      searchEl.value = name.split(',')[0];
+      const zoom = Math.max(map.getZoom(), 9);
+      map.flyTo([lat, lon], zoom, { duration: 1.1 });
+      markLocation(lat, lon, name.split(',').slice(0, 3).join(','));
+      writeHash();
+    }
+
+    searchEl.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      const q = searchEl.value.trim();
+      if (q.length < 3) { closeResults(); return; }
+      searchTimer = setTimeout(() => geocode(q), 450);
+    });
+
+    searchEl.addEventListener('keydown', (e) => {
+      const items = Array.from(resultsEl.querySelectorAll('li[data-lat]'));
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (activeResult >= 0 && items[activeResult]) pickResult(items[activeResult]);
+        else if (searchEl.value.trim().length >= 3) { clearTimeout(searchTimer); geocode(searchEl.value.trim()); }
+      } else if (e.key === 'ArrowDown' && items.length) {
+        e.preventDefault();
+        activeResult = (activeResult + 1) % items.length;
+        items.forEach((el, i) => el.classList.toggle('active', i === activeResult));
+      } else if (e.key === 'ArrowUp' && items.length) {
+        e.preventDefault();
+        activeResult = (activeResult - 1 + items.length) % items.length;
+        items.forEach((el, i) => el.classList.toggle('active', i === activeResult));
+      } else if (e.key === 'Escape') {
+        closeResults();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!resultsEl.contains(e.target) && e.target !== searchEl) closeResults();
+    });
+
+    /* ── Controls wiring ────────────────────────────── */
+    $('locate').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        searchEl.placeholder = 'geolocation not supported';
+        return;
+      }
+      const btn = $('locate');
+      btn.disabled = true;
+      btn.textContent = '◎ locating…';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          map.flyTo([latitude, longitude], Math.max(map.getZoom(), 9), { duration: 1.1 });
+          markLocation(latitude, longitude, 'You are here');
+          writeHash();
+          btn.disabled = false;
+          btn.textContent = '◎ My Location';
+        },
+        (err) => {
+          btn.disabled = false;
+          btn.textContent = '◎ My Location';
+          setStatus('geolocation denied — ' + (err.message || 'unavailable'), true);
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+      );
+    });
+
+    $('reset-view').addEventListener('click', () => {
+      map.flyTo([DEFAULT_VIEW.lat, DEFAULT_VIEW.lon], DEFAULT_VIEW.zoom, { duration: 0.9 });
+      writeHash();
+    });
+
+    $('opacity').addEventListener('input', (e) => {
+      state.opacity = clamp(parseInt(e.target.value, 10) / 100, 0.1, 1);
+      if (state.activeLayer) state.activeLayer.setOpacity(state.opacity);
+    });
+
+    $('scheme').addEventListener('change', (e) => {
+      state.scheme = parseInt(e.target.value, 10);
+      dropCache();
+      setFrame(state.index, true);
+    });
+
+    $('basemap').addEventListener('change', (e) => setBasemap(e.target.value));
+
+    $('labels').addEventListener('change', renderLabels);
+
+    $('clouds').addEventListener('change', (e) => {
+      state.cloudsOn = e.target.checked;
+      renderClouds();
+    });
+
+    $('smooth').addEventListener('change', (e) => {
+      state.smooth = e.target.checked ? 1 : 0;
+      dropCache();
+      setFrame(state.index, true);
+    });
+
+    $('snow').addEventListener('change', (e) => {
+      state.snow = e.target.checked ? 1 : 0;
+      dropCache();
+      setFrame(state.index, true);
+    });
+
+    $('refresh').addEventListener('click', () => {
+      setStatus('refreshing…');
+      loadFeed(true);
+    });
+
+    $('share').addEventListener('click', () => {
+      writeHash();
+      const url = location.href;
+      const done = () => {
+        const b = $('share');
+        const old = b.textContent;
+        b.textContent = '✓ Copied';
+        setTimeout(() => { b.textContent = old; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => window.prompt('Copy this link:', url));
+      } else {
+        window.prompt('Copy this link:', url);
+      }
+    });
+
+    $('play').addEventListener('click', () => setPlaying(!state.playing));
+
+    $('speed').addEventListener('change', (e) => {
+      state.speed = parseFloat(e.target.value) || 1;
+      scheduleTick();
+    });
+
+    const scrub = $('scrub');
+    let resumeAfterScrub = false;
+    scrub.addEventListener('pointerdown', () => {
+      resumeAfterScrub = state.playing;
+      setPlaying(false);
+    });
+    scrub.addEventListener('input', (e) => setFrame(parseInt(e.target.value, 10)));
+    const endScrub = () => { if (resumeAfterScrub) { resumeAfterScrub = false; setPlaying(true); } };
+    scrub.addEventListener('pointerup', endScrub);
+    scrub.addEventListener('pointercancel', endScrub);
+    scrub.addEventListener('change', endScrub);
+
+    /* ── Mobile panel toggle ────────────────────────── */
+    const panel = $('panel');
+    const panelToggle = $('panel-toggle');
+    function setPanel(open) {
+      panel.classList.toggle('open', open);
+      document.body.classList.toggle('panel-open', open);
+      panelToggle.setAttribute('aria-expanded', String(open));
+      panelToggle.textContent = open ? '✕ Close' : '☰ Controls';
+    }
+    panelToggle.addEventListener('click', () => setPanel(!panel.classList.contains('open')));
+    $('panel-close').addEventListener('click', () => setPanel(false));
+
+    /* ── Keyboard ───────────────────────────────────── */
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setPlaying(!state.playing);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setPlaying(false);
+        setFrame(state.index + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setPlaying(false);
+        setFrame(state.index - 1);
+      }
+    });
+
+    /* ── Map events ─────────────────────────────────── */
+    window.addEventListener('hashchange', () => {
+      const h = parseHash();
+      if (!h) return;
+      const c = map.getCenter();
+      if (Math.abs(c.lat - h.lat) < 1e-4 && Math.abs(c.lng - h.lon) < 1e-4 && map.getZoom() === h.zoom) return;
+      map.flyTo([h.lat, h.lon], h.zoom, { duration: 1.0 });
+    });
+
+    map.on('moveend', () => { updateHud(); writeHash(); });
+    map.on('zoomend', updateHud);
+    map.whenReady(updateHud);
+
+    /* ── Boot ───────────────────────────────────────── */
+    setStatus('loading radar frames…');
+    loadFeed();
+    setInterval(() => {
+      if (document.hidden) return;
+      loadFeed();
+    }, REFRESH_MS);
+
+    // pause animation when the tab is hidden, resume when it comes back
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearTimer();
+      else if (state.playing) scheduleTick();
+    });
+
+    window.addEventListener('beforeunload', clearTimer);
+  })();
+  </script>
+</body>
+</html>

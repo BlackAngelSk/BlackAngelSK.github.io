@@ -32,6 +32,11 @@ A personal GitHub Pages website featuring various projects, tools, and resources
 - **`scripts/`** - PowerShell scripts
   - Logger script for system administration
 
+### 🌦️ Live Data
+- **`weather-radar/`** - Animated weather radar (Leaflet + RainViewer)
+  - ~2 hours of past radar frames, nowcast when available, cloud cover
+  - Timeline scrubbing, 7 colour schemes, opacity, search, geolocation, shareable links
+
 ### 📄 Main Files
 - `index.html` - Main landing page
 - `cfg.css` - Main stylesheet
@@ -44,6 +49,7 @@ A personal GitHub Pages website featuring various projects, tools, and resources
 - Game guides and reference materials
 - Tourist information and historical content
 - Utility tools for various purposes
+- Live animated weather radar with shareable map links
 
 ## 📝 Notes
 
