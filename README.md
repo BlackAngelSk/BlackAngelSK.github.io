@@ -1,56 +1,108 @@
 # BlackAngelSK GitHub Pages
 
-A personal GitHub Pages website featuring various projects, tools, and resources.
+A personal static website hosted with GitHub Pages. It contains browser-based tools, games and experiments, gaming guides, live data visualisations, and school projects.
 
-## 📁 Project Structure
+**Website:** https://blackangelsk.github.io/
 
-### 🎮 Gaming Content
-- **`ft2/`** - Team Fortress 2 resources
-  - Character guides and data
-  - Map information and layouts
-  - Interactive HTML pages for TF2 content
+## Project overview
 
-- **`payday-2/`** - Payday 2 builds and guides
-  - Character builds (Anarchist variants)
-  - Build configuration pages
+### Main website
 
-### 🏛️ (Hviezdoslavov) *(School Project)*
-- **`hviezodlavov/`** - Information about Hviezdoslav, Slovakia
-  - Gallery of images and landmarks
-  - Historical information
-  - Navigation guides
-  - Local attractions (Podhaj, gardens)
+- `index.html` — Main landing page with navigation and project cards
+- `style.css` / `cfg.css` — Main stylesheets
+- `title.js` — Shared title and page utilities
+- `indexold.html` — Preserved older version of the website
+- `logo.svg`, `logo-mark.svg`, `logo.png` — Site branding assets
+- `robots.txt` — Search engine crawling rules
+- `assets/` — Shared project assets
 
-### 🖼️ Media
-- **`galery/`** - General image gallery
+## Tools and utilities
 
-### 🛠️ Tools & Utilities
-- **`usefull_tools/`** - Practical tools and scripts
-  - Translator tool (Python-based)
-  - Web-based utility interface
+The browser tools in `usefull_tools/` are designed to run locally without uploading files to a server:
 
-- **`scripts/`** - PowerShell scripts
-  - Logger script for system administration
+- `tools.html` — Tools directory and navigation page
+- `pdf_creator.html` — Create PDFs from text or images
+- `pdf_tools.html` — Merge, split, sign, export, shrink, OCR and watermark PDFs
+- `photo_editor.html` — Basic photo editing and watermark tools
+- `image_converter.html` — Batch image conversion, resizing and compression
+- `qr_generator.html` — Generate QR codes for text, URLs, Wi-Fi and other data
+- `barcode_generator.html` — Generate common barcode formats
+- `password_generator.html` — Generate secure passwords and passphrases
+- `video_watermark.html` — Video watermark experiment, with development stopped
+- `bonny.html` — Additional utility page
+- `tranlator3.py` — Python translation utility
+- `fonts/` — Bundled fonts
 
-### 🌦️ Live Data
-- **`weather-radar/`** - Animated weather radar (Leaflet + RainViewer)
-  - ~2 hours of past radar frames, nowcast when available, cloud cover
-  - Timeline scrubbing, 7 colour schemes, opacity, search, geolocation, shareable links
+Administrative scripts are kept in `scripts/`, including `logger.ps1`.
 
-### 📄 Main Files
-- `index.html` - Main landing page
-- `cfg.css` - Main stylesheet
-- `title.js` - JavaScript utilities
+## Games and interactive projects
 
-## 🚀 Features
+- `games/` — Games section entry point
+- `game-of-life/` — Conway's Game of Life simulator
+- `space-invaders/` — Browser-based Space Invaders game
+- `rogue-like-game/zbojnik.html` — Slovak folk-themed roguelike with procedural zones, turn-based combat and permadeath
+- `globe/` — 3D maritime trade-route globe and annotated map
+  - Includes local proxy/server utilities and map variants
+  - `GLOBE_TODO.md` documents planned work
+  - `release/` contains packaged platform-specific versions
+- `weather-radar/` — Animated weather radar using Leaflet and RainViewer
+  - Past radar frames, nowcast and cloud cover
+  - Timeline, opacity, geolocation, search and colour-scheme controls
+  - Shareable map links
+- `food-review/` — A food-review interface with ratings and review submission
+- `galery/` — Image gallery
 
-- Responsive web design with custom styling
-- Multiple interactive pages and galleries
-- Game guides and reference materials
-- Tourist information and historical content
-- Utility tools for various purposes
-- Live animated weather radar with shareable map links
+## Gaming guides
 
-## 📝 Notes
+### Team Fortress 2
 
-This repository contains a mix of personal projects, gaming resources, and web development experiments. Feel free to explore, use, and adapt any content as needed...
+`ft2/` contains Team Fortress 2 Mann vs Machine resources:
+
+- Character and class data
+- Map information and layouts
+- TF2 guide pages
+- Local character, map, robot and token artwork
+
+### Payday 2
+
+`payday-2/` contains Payday 2 builds and configuration guides:
+
+- Main build index
+- Anarchist build variants
+- Shared stylesheet and JavaScript
+
+## School projects and experiments
+
+- `hviezodlavov/` — Slovak school project about Pavol Országh Hviezdoslav
+  - Biography and historical information
+  - `Podháj`, gardens and local-place pages
+  - Photo gallery and local styles/scripts
+- `alepth-0/` — Three.js visualisation of countable infinity (ℵ₀)
+  - Hilbert's Hotel, number spirals, bijections and Cantor's diagonal argument
+  - Menger Sponge and rational-number enumeration
+  - Bundled Three.js and OrbitControls scripts
+- `acii/` — ASCII-art editor for turning images into text-mode artwork
+
+## Technologies
+
+- HTML, CSS and vanilla JavaScript
+- Leaflet and RainViewer for weather and mapping features
+- Three.js for 3D visualisations
+- Canvas APIs for games and interactive graphics
+- Python utilities for selected tools
+- PowerShell scripts for local administration
+
+No build step is required for the static pages. Open `index.html` directly or serve the repository with any local static-file server.
+
+## Running locally
+
+```sh
+cd /home/black/Documents/GitHub/BlackAngelSK.github.io
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000/.
+
+## Notes
+
+This repository contains personal projects, school work, gaming resources and web-development experiments. Individual projects may use their own assets, scripts or external CDNs.
