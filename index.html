@@ -30,6 +30,7 @@
             <a href="/" class="nav-tab nav-tab--active">Home</a>
             <a href="/games/" class="nav-tab">Games</a>
             <a href="/usefull_tools/tools.html" class="nav-tab">Tools</a>
+            <a href="#github-projects" class="nav-tab">Projects</a>
             <a href="/weather-radar/" class="nav-tab">Radar</a>
         </nav>
     </header>
@@ -156,6 +157,25 @@
                         <a href="acii/editor.html" class="link-button">Open Editor</a>
                     </article>
                 </div>
+            </div>
+        </section>
+
+        <!-- ── GitHub Projects ───────────────────────── -->
+        <section aria-labelledby="github-heading" id="github-projects">
+            <div class="section-inner">
+                <h2 id="github-heading">GitHub Projects</h2>
+                <p class="section-tagline">Every public repository on my GitHub — loaded live from the GitHub API and cached for an hour.</p>
+                <div class="repo-controls">
+                    <label class="visually-hidden" for="repo-search">Filter repositories</label>
+                    <input id="repo-search" class="repo-search" type="search" placeholder="filter by name, description or language…" autocomplete="off" spellcheck="false">
+                    <span id="repo-count" class="repo-count" aria-live="polite">Loading…</span>
+                </div>
+                <div class="card-grid" id="repo-grid">
+                    <p class="repo-empty">Loading repositories…</p>
+                </div>
+                <p class="repo-source">
+                    <a href="https://github.com/BlackAngelSk?tab=repositories" class="link-button" target="_blank" rel="noopener noreferrer">All Repositories on GitHub &raquo;</a>
+                </p>
             </div>
         </section>
 
@@ -352,6 +372,212 @@
             document.addEventListener('DOMContentLoaded', setup);
             if (document.readyState === 'complete' || document.readyState === 'interactive') setup();
             startGlitchLoop();
+        })();
+    </script>
+
+    <script>
+        /* ── GitHub Projects ─────────────────────────── */
+        (function () {
+            const USER = 'BlackAngelSk';
+            const API = 'https://api.github.com/users/' + USER + '/repos?per_page=100&sort=updated';
+            const CACHE_KEY = 'gh-repos-v1';
+            const CACHE_TTL = 60 * 60 * 1000; /* one hour */
+            const HIDDEN = ['blackangelsk.github.io'];
+
+            const grid = document.getElementById('repo-grid');
+            const search = document.getElementById('repo-search');
+            const countEl = document.getElementById('repo-count');
+            if (!grid || !search || !countEl) return;
+
+            const LANG_COLORS = {
+                JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5',
+                Go: '#00ADD8', Rust: '#dea584', HTML: '#e34c26', CSS: '#563d7c',
+                Shell: '#89e051', 'C#': '#178600', 'C++': '#f34b7d', C: '#8a8a8a',
+                Java: '#b07219', Lua: '#000080', Vue: '#41b883', PHP: '#4F5D95',
+                Ruby: '#701516', Kotlin: '#A97BFF', Swift: '#F05138', Dart: '#00B4AB',
+                'Jupyter Notebook': '#DA5B0B', 'PowerShell': '#012456'
+            };
+
+            let allRepos = [];
+
+            function el(tag, className, text) {
+                const node = document.createElement(tag);
+                if (className) node.className = className;
+                if (text != null) node.textContent = text;
+                return node;
+            }
+
+            function ts(repo) {
+                const t = Date.parse(repo.pushed_at || repo.updated_at || '');
+                return isNaN(t) ? 0 : t;
+            }
+
+            function timeAgo(iso) {
+                const t = Date.parse(iso || '');
+                if (isNaN(t)) return '';
+                const s = Math.max(0, (Date.now() - t) / 1000);
+                if (s < 60) return 'just now';
+                const m = s / 60;
+                if (m < 60) return Math.floor(m) + 'm ago';
+                const h = m / 60;
+                if (h < 24) return Math.floor(h) + 'h ago';
+                const d = h / 24;
+                if (d < 30) return Math.floor(d) + 'd ago';
+                const mo = d / 30.44;
+                if (mo < 12) return Math.floor(mo) + 'mo ago';
+                return Math.floor(mo / 12) + 'y ago';
+            }
+
+            function normalize(list) {
+                return list
+                    .filter(function (repo) {
+                        return repo && repo.name && HIDDEN.indexOf(repo.name.toLowerCase()) === -1;
+                    })
+                    .map(function (repo) {
+                        return {
+                            name: repo.name,
+                            description: repo.description,
+                            language: repo.language,
+                            stargazers_count: repo.stargazers_count || 0,
+                            forks_count: repo.forks_count || 0,
+                            pushed_at: repo.pushed_at,
+                            updated_at: repo.updated_at,
+                            fork: !!repo.fork,
+                            archived: !!repo.archived,
+                            html_url: repo.html_url,
+                            _search: [repo.name, repo.description || '', repo.language || '']
+                                .join(' ').toLowerCase()
+                        };
+                    })
+                    .sort(function (a, b) { return ts(b) - ts(a); });
+            }
+
+            function makeCard(repo) {
+                const card = el('article', 'card repo-card');
+                card.dataset.search = repo._search;
+
+                card.appendChild(el('span', 'card-category',
+                    repo.archived ? 'Archived' : (repo.language || 'Repo')));
+                card.appendChild(el('h2', null, repo.name));
+                card.appendChild(el('p', null, repo.description || 'No description provided.'));
+
+                const meta = el('div', 'repo-meta');
+                if (repo.language) {
+                    const lang = el('span');
+                    const dot = el('span', 'repo-lang-dot');
+                    dot.style.background = LANG_COLORS[repo.language] || '#00ff00';
+                    lang.appendChild(dot);
+                    lang.appendChild(document.createTextNode(repo.language));
+                    meta.appendChild(lang);
+                }
+                if (repo.fork) meta.appendChild(el('span', null, 'fork'));
+                if (repo.stargazers_count) {
+                    meta.appendChild(el('span', null, '\u2605 ' + repo.stargazers_count));
+                }
+                if (repo.forks_count) {
+                    meta.appendChild(el('span', null, '\u2442 ' + repo.forks_count));
+                }
+                const when = timeAgo(repo.pushed_at || repo.updated_at);
+                if (when) meta.appendChild(el('span', null, 'updated ' + when));
+                card.appendChild(meta);
+
+                const link = el('a', 'link-button', 'Open Repo');
+                link.href = repo.html_url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.setAttribute('aria-label', 'Open ' + repo.name + ' on GitHub');
+                card.appendChild(link);
+
+                return card;
+            }
+
+            function applyFilter() {
+                const q = search.value.trim().toLowerCase();
+                const shown = allRepos.filter(function (repo) {
+                    return !q || repo._search.indexOf(q) !== -1;
+                });
+
+                grid.textContent = '';
+                if (!shown.length) {
+                    grid.appendChild(el('p', 'repo-empty', allRepos.length
+                        ? 'No repository matches "' + search.value.trim() + '".'
+                        : 'No public repositories found.'));
+                } else {
+                    const frag = document.createDocumentFragment();
+                    shown.forEach(function (repo) { frag.appendChild(makeCard(repo)); });
+                    grid.appendChild(frag);
+                }
+
+                countEl.textContent = q
+                    ? shown.length + ' / ' + allRepos.length + ' repositories'
+                    : allRepos.length + (allRepos.length === 1 ? ' repository' : ' repositories');
+            }
+
+            function render(repos) {
+                allRepos = repos;
+                applyFilter();
+            }
+
+            function readCache() {
+                try {
+                    const raw = window.localStorage.getItem(CACHE_KEY);
+                    if (!raw) return null;
+                    const box = JSON.parse(raw);
+                    if (!box || !Array.isArray(box.repos)) return null;
+                    if (Date.now() - box.t > CACHE_TTL) return null;
+                    return box.repos;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function writeCache(repos) {
+                try {
+                    window.localStorage.setItem(CACHE_KEY,
+                        JSON.stringify({ t: Date.now(), repos: repos }));
+                } catch (e) { /* storage disabled or full */ }
+            }
+
+            function showError(reason) {
+                grid.textContent = '';
+                const p = el('p', 'repo-empty');
+                p.appendChild(document.createTextNode(
+                    'Could not load repositories from GitHub' +
+                    (reason ? ' (' + reason + ')' : '') + '. '));
+                const a = el('a', null, 'Browse them on GitHub →');
+                a.href = 'https://github.com/' + USER + '?tab=repositories';
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                p.appendChild(a);
+                grid.appendChild(p);
+                countEl.textContent = 'unavailable';
+            }
+
+            function load() {
+                const cached = readCache();
+                if (cached) {
+                    render(normalize(cached));
+                    return;
+                }
+
+                fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
+                    .then(function (res) {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.json();
+                    })
+                    .then(function (list) {
+                        if (!Array.isArray(list)) throw new Error('unexpected response');
+                        const repos = normalize(list);
+                        writeCache(repos);
+                        render(repos);
+                    })
+                    .catch(function (err) {
+                        showError(err && err.message ? err.message : 'network error');
+                    });
+            }
+
+            search.addEventListener('input', applyFilter);
+            load();
         })();
     </script>
 </body>

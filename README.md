@@ -8,7 +8,7 @@ A personal static website hosted with GitHub Pages. It contains browser-based to
 
 ### Main website
 
-- `index.html` — Main landing page with navigation and project cards
+- `index.html` — Main landing page with navigation, project cards and the live GitHub repository list
 - `style.css` / `cfg.css` — Main stylesheets
 - `title.js` — Shared title and page utilities
 - `indexold.html` — Preserved older version of the website
@@ -70,6 +70,16 @@ Administrative scripts are kept in `scripts/`, including `logger.ps1`.
 - Main build index
 - Anarchist build variants
 - Shared stylesheet and JavaScript
+
+## GitHub projects
+
+The landing page includes a **GitHub Projects** section that lists every public repository on [BlackAngelSk's GitHub](https://github.com/BlackAngelSk) and pulls data live from the GitHub REST API:
+
+- Repository name, description, primary language and last-push date
+- Optional client-side filter by name, description or language
+- Results cached in `localStorage` for one hour to stay within the unauthenticated API rate limit
+- Falls back to a direct GitHub link if the API is unavailable
+- The `BlackAngelSK.github.io` repository is hidden from the list
 
 ## School projects and experiments
 
