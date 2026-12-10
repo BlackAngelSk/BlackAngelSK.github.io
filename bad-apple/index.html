@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BAD APPLE!! — ASCII Player | BlackAngelSK</title>
+    <meta name="description" content="Bad Apple!! shadow-art PV rendered live into ASCII characters in your browser — audio-reactive phosphor bloom, CRT scanlines, and a full ASCII terminal renderer.">
+    <meta name="theme-color" content="#000000">
+    <link rel="icon" href="../logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="ba-body">
+    <a href="#ba-main" class="skip-link">Skip to player</a>
+
+    <header>
+        BlackAngelSK.github.io
+        <nav class="nav-tabs" aria-label="Main navigation">
+            <a href="/" class="nav-tab">Home</a>
+            <a href="/games/" class="nav-tab">Games</a>
+            <a href="/usefull_tools/tools.html" class="nav-tab">Tools</a>
+            <a href="/weather-radar/" class="nav-tab">Radar</a>
+            <a href="/bad-apple/" class="nav-tab nav-tab--active">Bad Apple</a>
+        </nav>
+    </header>
+
+    <main id="ba-main" class="ba-main">
+        <div class="ba-stage" id="stage">
+            <canvas id="ascii" aria-label="ASCII rendering of Bad Apple!!"></canvas>
+
+            <div class="ba-overlay" id="overlay">
+                <pre class="ba-banner" aria-hidden="true"> ___     _     ___         _     ___   ___   _      ___
+| _ )   /_\   |   \       /_\   | _ \ | _ \ | |    | __|
+| _ \  / _ \  | |) |     / _ \  |  _/ |  _/ | |__  | _|
+|___/ /_/ \_\ |___/     /_/ \_\ |_|   |_|   |____| |___|</pre>
+                <p class="ba-tagline">shadow art &middot; converted to text &middot; live in your browser</p>
+                <button class="ba-play" id="startBtn" type="button">
+                    <span class="ba-play-icon">&#9654;</span> PLAY
+                </button>
+                <p class="ba-note" id="overlayNote">audio on &middot; 3:40</p>
+            </div>
+
+            <video id="src" src="badapple.mp4" preload="auto" playsinline></video>
+        </div>
+
+        <div class="ba-controls" id="controls">
+            <button class="ba-btn" id="btnPlay" type="button" title="Play / pause (Space)" aria-label="Play or pause">&#10074;&#10074;</button>
+            <span class="ba-time" id="curTime">0:00</span>
+            <input class="ba-seek" id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+            <span class="ba-time" id="durTime">3:40</span>
+
+            <div class="ba-group" role="group" aria-label="Grid density">
+                <button class="ba-btn ba-btn--sm" data-cols="70" type="button">S</button>
+                <button class="ba-btn ba-btn--sm ba-btn--on" data-cols="0" type="button">M</button>
+                <button class="ba-btn ba-btn--sm" data-cols="210" type="button">L</button>
+            </div>
+
+            <button class="ba-btn" id="btnPalette" type="button" title="Cycle palette (P)">PALETTE</button>
+            <button class="ba-btn ba-btn--on" id="btnCrt" type="button" title="CRT effect (C)">CRT</button>
+            <button class="ba-btn" id="btnFs" type="button" title="Fullscreen (F)" aria-label="Fullscreen">&#9974;</button>
+        </div>
+
+        <p class="ba-foot">
+            Every frame is decoded from the video and re-drawn as characters on a canvas &mdash;
+            no pre-rendered frames, no server. <kbd>Space</kbd> play &middot; <kbd>P</kbd> palette &middot; <kbd>C</kbd> CRT &middot; <kbd>F</kbd> fullscreen.<br>
+            &ldquo;Bad Apple!!&rdquo; &copy; Alstroemeria Records / shadow-art PV by the original creators &mdash; fan tribute, all rights to their owners.
+        </p>
+    </main>
+
+    <script src="player.js" defer></script>
+</body>
+</html>

@@ -6,3 +6,6 @@
 # the site (setup-proxy.bat).
 *.bat -text
 *.cmd -text
+# Video assets are binary
+*.mp4 binary
+*.webm binary

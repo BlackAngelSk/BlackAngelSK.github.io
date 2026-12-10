@@ -92,6 +92,9 @@ The landing page includes a **GitHub Projects** section that lists every public 
   - Menger Sponge and rational-number enumeration
   - Bundled Three.js and OrbitControls scripts
 - `acii/` — ASCII-art editor for turning images into text-mode artwork
+- `bad-apple/` — Bad Apple!! shadow-art PV rendered live as ASCII characters
+  - Canvas text renderer samples each video frame into a character grid (no pre-baked frames)
+  - Audio-reactive phosphor bloom, CRT scanlines, four palettes, three grid densities
 
 ## Technologies
 

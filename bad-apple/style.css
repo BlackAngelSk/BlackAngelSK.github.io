@@ -1,0 +1,260 @@
+/* ── Bad Apple!! ASCII player ───────────────────────── */
+
+.ba-body {
+    justify-content: flex-start;
+}
+
+.ba-main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 14px 28px;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* ── Stage ─────────────────────────────────────────── */
+.ba-stage {
+    position: relative;
+    width: 100%;
+    background: #000;
+    border: 2px solid #00ff00;
+    box-shadow: 0 0 24px rgba(0, 255, 0, 0.18), inset 0 0 60px rgba(0, 255, 0, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    overflow: hidden;
+}
+
+#ascii {
+    display: block;
+    image-rendering: auto;
+}
+
+#src {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    left: -9999px;
+}
+
+/* ── Overlay / start screen ────────────────────────── */
+.ba-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: radial-gradient(ellipse at center, rgba(0, 40, 0, 0.92), rgba(0, 0, 0, 0.97));
+    z-index: 5;
+    transition: opacity 0.5s ease, visibility 0.5s;
+    padding: 16px;
+}
+
+.ba-overlay.ba-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.ba-banner {
+    font-family: 'Courier New', monospace;
+    font-size: clamp(5px, 1.15vw, 15px);
+    line-height: 1.05;
+    margin: 0;
+    color: #00ff00;
+    text-shadow: 0 0 8px rgba(0, 255, 0, 0.8), 0 0 22px rgba(0, 255, 0, 0.4);
+    white-space: pre;
+    overflow: hidden;
+}
+
+.ba-tagline {
+    margin: 0;
+    font-size: clamp(10px, 1.4vw, 14px);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #00aa00;
+}
+
+.ba-play {
+    font-family: 'Courier New', monospace;
+    font-size: clamp(15px, 2vw, 22px);
+    letter-spacing: 4px;
+    padding: 14px 38px;
+    color: #000;
+    background: #00ff00;
+    border: 2px solid #00ff00;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    box-shadow: 0 0 18px rgba(0, 255, 0, 0.55);
+}
+
+.ba-play:hover,
+.ba-play:focus-visible {
+    background: #000;
+    color: #00ff00;
+    box-shadow: 0 0 30px rgba(0, 255, 0, 0.9);
+    outline: none;
+}
+
+.ba-play:disabled {
+    opacity: 0.5;
+    cursor: progress;
+}
+
+.ba-play-icon {
+    font-size: 0.85em;
+}
+
+.ba-note {
+    margin: 0;
+    font-size: 12px;
+    color: #007700;
+    letter-spacing: 1px;
+}
+
+/* ── Controls ──────────────────────────────────────── */
+.ba-controls {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #0a0a0a;
+    border: 1px solid #0f3f0f;
+}
+
+.ba-btn {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #00ff00;
+    background: #111;
+    border: 1px solid #0f5f0f;
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    min-width: 40px;
+}
+
+.ba-btn:hover,
+.ba-btn:focus-visible {
+    background: #00ff00;
+    color: #000;
+    border-color: #00ff00;
+    outline: none;
+}
+
+.ba-btn--sm {
+    padding: 6px 9px;
+    min-width: 30px;
+}
+
+.ba-btn--on {
+    background: #003300;
+    border-color: #00ff00;
+    color: #00ff00;
+    box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.35);
+}
+
+.ba-group {
+    display: flex;
+    gap: 2px;
+    margin-left: 4px;
+}
+
+.ba-time {
+    font-size: 12px;
+    color: #00aa00;
+    min-width: 38px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.ba-seek {
+    flex: 1 1 160px;
+    min-width: 120px;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #0f2f0f;
+    border: 1px solid #0f5f0f;
+    cursor: pointer;
+    outline: none;
+}
+
+.ba-seek::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 16px;
+    background: #00ff00;
+    border: none;
+    box-shadow: 0 0 8px rgba(0, 255, 0, 0.9);
+    cursor: pointer;
+}
+
+.ba-seek::-moz-range-thumb {
+    width: 12px;
+    height: 16px;
+    background: #00ff00;
+    border: none;
+    box-shadow: 0 0 8px rgba(0, 255, 0, 0.9);
+    cursor: pointer;
+}
+
+/* ── Footer note ───────────────────────────────────── */
+.ba-foot {
+    max-width: 760px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #007700;
+    margin: 0;
+}
+
+.ba-foot kbd {
+    font-family: inherit;
+    color: #00ff00;
+    border: 1px solid #0f5f0f;
+    padding: 1px 5px;
+    font-size: 11px;
+}
+
+/* ── Fullscreen mode ───────────────────────────────── */
+.ba-stage:fullscreen {
+    border: none;
+    width: 100vw;
+    height: 100vh;
+}
+
+.ba-stage:fullscreen .ba-banner {
+    font-size: clamp(6px, 1.6vw, 22px);
+}
+
+/* ── Small screens ─────────────────────────────────── */
+@media (max-width: 720px) {
+    .ba-controls {
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .ba-btn {
+        font-size: 11px;
+        padding: 6px 9px;
+    }
+
+    .ba-banner {
+        font-size: clamp(4px, 1.9vw, 10px);
+    }
+}
