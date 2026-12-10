@@ -333,7 +333,7 @@
 
     video.addEventListener('ended', () => {
         setPlaying(false);
-        showOverlay('REPLAY');
+        showOverlay('REPLAY ? ');
         overlayNote.textContent = 'that was the whole thing · 3:40 of characters';
     });
 
