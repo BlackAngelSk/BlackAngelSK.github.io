@@ -46,9 +46,12 @@ Administrative scripts are kept in `scripts/`, including `logger.ps1`.
   - `GLOBE_TODO.md` documents planned work
   - `release/` contains packaged platform-specific versions
 - `weather-radar/` — Animated weather radar using Leaflet and RainViewer
-  - Past radar frames, nowcast and cloud cover
-  - Timeline, opacity, geolocation, search and colour-scheme controls
-  - Shareable map links
+  - 2 h of past radar frames + nowcast, frame date/time and feed age, UTC/local toggle
+  - Satellite cloud cover (EUMETSAT Meteosat IR 10.8, natural colour, convection RGB)
+  - Storm cells (RDT) and wildfire hotspot overlays
+  - Current conditions card, click-to-probe, 12 h precipitation outlook chart, air quality
+  - Units (metric/imperial), geolocation, search, colour schemes, shareable map links
+  - All data from free, keyless sources: RainViewer, EUMETSAT, Open-Meteo, Nominatim, Esri/OSM
 - `food-review/` — A food-review interface with ratings and review submission
 - `galery/` — Image gallery
 
