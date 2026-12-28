@@ -9,3 +9,4 @@
 # Video assets are binary
 *.mp4 binary
 *.webm binary
+graphify-out/graph.json merge=graphify
