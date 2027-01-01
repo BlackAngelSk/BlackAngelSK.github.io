@@ -1493,6 +1493,7 @@ function detachAnnLayer(ann) {
     const entry = _importEntryOf(ann);
     if (entry) {
         entry.layerGroup.removeLayer(ann.layer);
+        if (ann.extra && ann.extra.headLayer) entry.layerGroup.removeLayer(ann.extra.headLayer);
         if (entry.anns) entry.anns = entry.anns.filter(x => x !== ann);
         if (entry.features && ann._importFeature) entry.features = entry.features.filter(f => f !== ann._importFeature);
         try { updateImportedMapsPanel(); } catch (_) {}
@@ -1505,7 +1506,11 @@ function detachAnnLayer(ann) {
 function attachAnnLayer(ann) {
     const entry = _importEntryOf(ann);
     if (entry) {
-        if (entry.visible !== false) entry.layerGroup.addLayer(ann.layer);
+        if (entry.visible !== false) {
+            entry.layerGroup.addLayer(ann.layer);
+            if (ann.extra && ann.extra.headLayer) entry.layerGroup.addLayer(ann.extra.headLayer);
+        }
+        _rotateAnnArrowHead(ann);
         if (entry.anns && !entry.anns.includes(ann)) entry.anns.push(ann);
         if (entry.features && ann._importFeature && !entry.features.includes(ann._importFeature)) entry.features.push(ann._importFeature);
         try { updateImportedMapsPanel(); } catch (_) {}
@@ -1513,6 +1518,7 @@ function attachAnnLayer(ann) {
     }
     ann.layer.addTo(map);
     if (ann.extra && ann.extra.headLayer) ann.extra.headLayer.addTo(map);
+    _rotateAnnArrowHead(ann);
     if (ann.layer._totalLabel) ann.layer._totalLabel.addTo(map);
 }
 
@@ -2441,6 +2447,7 @@ function parseGeoJSONForPreview(data) {
                 geometry: g,
                 text: p.text || undefined,
                 radius: (typeof p.radius === 'number' ? p.radius : undefined),
+                flag: p.flag || undefined,
                 checked: true
             });
         });
@@ -2538,6 +2545,129 @@ function updateSelectAllState() {
     $('#import-select-all').checked = all.length > 0 && all.every(f => f.checked);
 }
 
+/* ── Build one annotation from a parsed preview feature ──
+   Used by the import flow and by "Share via URL" restore, so a shared link
+   rebuilds the same layers (labels, fires, arrows, circles…) the sharer had. */
+function buildFeatureAnnotation(f, locked) {
+    if (!f || !f.geometry) return null;
+    const lockOpt = { locked: !!locked };
+    const setTempStyle = (color, weight, dash) => {
+        const prev = { color: S.color, weight: S.weight, dashStyle: S.dashStyle };
+        S.color = color; S.weight = weight; S.dashStyle = dash;
+        return prev;
+    };
+    const restoreStyle = prev => { S.color = prev.color; S.weight = prev.weight; S.dashStyle = prev.dashStyle; };
+
+    if (f.geometryType === 'LineString') {
+        const coords = f.geometry.coordinates.map(c => [c[1], c[0]]);
+        const layer = L.polyline(coords, {
+            color: f.color, weight: f.weight, dashArray: DASH[f.dashStyle], opacity: 1,
+            lineCap: 'round', lineJoin: 'round', renderer: canvasRenderer
+        });
+        if (f.name) layer.bindTooltip(f.name, { sticky: true, className: 'import-tooltip' });
+        const prev = setTempStyle(f.color, f.weight, f.dashStyle);
+        const ann = storeAnnotation(layer, f.type, coords, null, lockOpt);
+        restoreStyle(prev);
+        let head = null;
+        if (f.type === 'arrow' && coords.length >= 2) {
+            const endLL = L.latLng(coords[coords.length - 1]);
+            const angle = computeArrowAngle(L.latLng(coords[coords.length - 2]), endLL);
+            const flag = f.flag || null;
+            head = L.marker(endLL, { icon: createArrowheadIcon(f.color, false, flag), interactive: false });
+            ann.extra = { headLatLng: [endLL.lat, endLL.lng], angle, flag };
+            addArrowHeadToAnnotation(ann, head);
+        }
+        return { layer, ann, head };
+    }
+
+    if (f.geometryType === 'Polygon') {
+        /* GeoJSON hands over [outerRing, ...holes] ([[[lng,lat]…]]), while KML
+           and the polygon tool hand over a flat ring ([[lng,lat]…]). Accept
+           both — assuming one shape is what made KML imports blow up. */
+        const rawC = f.geometry.coordinates || [];
+        const ringLL = (Array.isArray(rawC[0]) && Array.isArray(rawC[0][0])) ? rawC[0] : rawC;
+        const ring = ringLL.map(c => [c[1], c[0]]);
+        if (ring.length < 3) return null;
+        const layer = L.polygon(ring, {
+            color: f.color, fillColor: f.fillColor || f.color,
+            fillOpacity: f.fillOpacity || 0.3,
+            weight: Math.max(1, f.weight || 2), renderer: canvasRenderer
+        });
+        if (f.name) layer.bindTooltip(f.name, { sticky: true, className: 'import-tooltip' });
+        const prev = setTempStyle(f.fillColor || f.color, f.weight, f.dashStyle);
+        const ann = storeAnnotation(layer, 'polygon', ring, { text: f.text || f.name }, lockOpt);
+        restoreStyle(prev);
+        attachHighlightHandler(layer);
+        return { layer, ann, head: null };
+    }
+
+    if (f.geometryType === 'Point') {
+        const ll = [f.geometry.coordinates[1], f.geometry.coordinates[0]];
+        const latlng = L.latLng(ll);
+        const text = f.text || f.name || '';
+
+        if (f.radius) {
+            /* a circle came back from an exported GeoJSON (Point + radius) */
+            const circle = L.circle(latlng, {
+                radius: f.radius, color: f.color, weight: f.weight || 2,
+                fillColor: f.color, fillOpacity: 0.25, renderer: canvasRenderer
+            });
+            circle.bindTooltip('Circle · r = ' + fmtDist(f.radius), { sticky: true, className: 'import-tooltip' });
+            const prev = setTempStyle(f.color, f.weight, f.dashStyle);
+            const ann = storeAnnotation(circle, 'circle', ll, { radius: f.radius, text }, lockOpt);
+            restoreStyle(prev);
+            return { layer: circle, ann, head: null };
+        }
+
+        if (f.type === 'label') {
+            const icon = L.divIcon({
+                className: '',
+                html: '<div class="label-marker" style="border-color:' + f.color + ';color:#ffffff">' + escapeHtml(text) + '</div>',
+                iconSize: null, iconAnchor: [0, 0]
+            });
+            const mk = L.marker(latlng, { icon, interactive: true });
+            const prev = setTempStyle(f.color, f.weight, f.dashStyle);
+            const ann = storeAnnotation(mk, 'label', ll, { text }, lockOpt);
+            restoreStyle(prev);
+            return { layer: mk, ann, head: null };
+        }
+
+        if (f.type === 'fire') {
+            const icon = L.divIcon({ className: '', html: '<div class="fire-marker">🔥</div>', iconSize: [32, 32], iconAnchor: [16, 16] });
+            const mk = L.marker(latlng, { icon });
+            const prev = setTempStyle(f.color, f.weight, f.dashStyle);
+            const ann = storeAnnotation(mk, 'fire', ll, null, lockOpt);
+            restoreStyle(prev);
+            return { layer: mk, ann, head: null };
+        }
+
+        const marker = L.circleMarker(latlng, {
+            radius: 5, fillColor: f.color, color: '#fff',
+            weight: 1.5, fillOpacity: 0.9, renderer: canvasRenderer
+        });
+        if (text) marker.bindPopup('<b>' + escapeHtml(text) + '</b>', { maxWidth: 250 });
+        const prev = setTempStyle(f.color, f.weight, f.dashStyle);
+        const ann = storeAnnotation(marker, f.type || 'marker', ll, { text }, lockOpt);
+        restoreStyle(prev);
+        return { layer: marker, ann, head: null };
+    }
+    return null;
+}
+
+function _applyArrowHeadRotation(head, angle, flag) {
+    if (!head || typeof head.getElement !== 'function' || angle == null) return;
+    const el = head.getElement();
+    if (!el) return;
+    const inner = el.querySelector('.arrowhead-wrap');
+    if (inner) inner.style.transform = 'rotate(' + angle + 'deg)';
+    const flagEl = el.querySelector('.arrowhead-flag');
+    if (flagEl) flagEl.style.transform = 'translateY(-50%) rotate(' + (-angle) + 'deg)';
+}
+function _rotateAnnArrowHead(ann) {
+    if (!ann || !ann.extra || !ann.extra.headLayer) return;
+    _applyArrowHeadRotation(ann.extra.headLayer, ann.extra.angle, ann.extra.flag);
+}
+
 /* ── Confirm Import ────────────────────────────── */
 function confirmImport() {
     const toImport = importPendingFeatures.filter(f => f.checked);
@@ -2546,81 +2676,20 @@ function confirmImport() {
     /* Group by folder for layer control */
     const folderGroups = {};
     const annByFeature = new Map();   /* preview feature → its stored annotation */
+    const builtHeads = [];
     let count = 0;
     toImport.forEach(f => {
       try {
         const folder = f.folder || 'Imported';
         if (!folderGroups[folder]) folderGroups[folder] = L.layerGroup();
         const grp = folderGroups[folder];
-
-        if (f.geometryType === 'LineString') {
-            const coords = f.geometry.coordinates.map(c => [c[1], c[0]]);
-            const layer = L.polyline(coords, {
-                color: f.color, weight: f.weight, dashArray: DASH[f.dashStyle], opacity: 1,
-                lineCap: 'round', lineJoin: 'round', renderer: canvasRenderer
-            });
-            /* Hover tooltip with name */
-            layer.bindTooltip(f.name || '', { sticky: true, className: 'import-tooltip' });
-            /* Store annotation — imported maps are locked (cannot be erased) */
-            const prevColor = S.color, prevW = S.weight, prevDS = S.dashStyle;
-            S.color = f.color; S.weight = f.weight; S.dashStyle = f.dashStyle;
-            const ann = storeAnnotation(layer, f.type, coords, null, { locked: true });
-            annByFeature.set(f, ann);
-            S.color = prevColor; S.weight = prevW; S.dashStyle = prevDS;
-            layer.addTo(grp);
-            count++;
-        } else if (f.geometryType === 'Polygon') {
-            /* GeoJSON hands over [outerRing, ...holes] ([[[lng,lat]…]]), while KML
-               and the polygon tool hand over a flat ring ([[lng,lat]…]). Accept
-               both — assuming one shape is what made KML imports blow up. */
-            const rawC = f.geometry.coordinates || [];
-            const ringLL = (Array.isArray(rawC[0]) && Array.isArray(rawC[0][0])) ? rawC[0] : rawC;
-            const ring = ringLL.map(c => [c[1], c[0]]);
-            if (ring.length < 3) return;
-            const layer = L.polygon(ring, {
-                color: f.color, fillColor: f.fillColor || f.color,
-                fillOpacity: f.fillOpacity || 0.3,
-                weight: Math.max(1, f.weight || 2), renderer: canvasRenderer
-            });
-            layer.bindTooltip(f.name || '', { sticky: true, className: 'import-tooltip' });
-            const prevColor = S.color;
-            S.color = f.fillColor || f.color;
-            annByFeature.set(f, storeAnnotation(layer, 'polygon', ring, { text: f.text || f.name }, { locked: true }));
-            S.color = prevColor;
-            layer.addTo(grp);
-            attachHighlightHandler(layer);
-            count++;
-        } else if (f.geometryType === 'Point') {
-            const ll = [f.geometry.coordinates[1], f.geometry.coordinates[0]];
-            const latlng = L.latLng(ll);
-            const text = f.text || f.name || '';
-            if (f.radius) {
-                /* a circle came back from an exported GeoJSON (Point + radius) */
-                const circle = L.circle(latlng, {
-                    radius: f.radius, color: f.color, weight: f.weight || 2,
-                    fillColor: f.color, fillOpacity: 0.25, renderer: canvasRenderer
-                });
-                circle.bindTooltip('Circle · r = ' + fmtDist(f.radius), { sticky: true, className: 'import-tooltip' });
-                const prevC = S.color;
-                S.color = f.color;
-                annByFeature.set(f, storeAnnotation(circle, 'circle', ll, { radius: f.radius, text }, { locked: true }));
-                S.color = prevC;
-                circle.addTo(grp);
-                count++;
-                return;
-            }
-            const marker = L.circleMarker(latlng, {
-                radius: 5, fillColor: f.color, color: '#fff',
-                weight: 1.5, fillOpacity: 0.9, renderer: canvasRenderer
-            });
-            if (text) marker.bindPopup('<b>' + escapeHtml(text) + '</b>', { maxWidth: 250 });
-            const prevColor = S.color;
-            S.color = f.color;
-            annByFeature.set(f, storeAnnotation(marker, f.type || 'marker', ll, { text }, { locked: true }));
-            S.color = prevColor;
-            marker.addTo(grp);
-            count++;
-        }
+        const built = buildFeatureAnnotation(f, true);
+        if (!built) return;
+        built.layer.addTo(grp);
+        if (built.head) built.head.addTo(grp);
+        builtHeads.push(built);
+        annByFeature.set(f, built.ann);
+        count++;
       } catch (err) {
         /* skip a single broken feature instead of aborting the whole import */
         console.warn('Skipping feature during import:', (f && f.name) || f, err);
@@ -2633,6 +2702,8 @@ function confirmImport() {
         folderGroups[name].addTo(map);
         importedFolders[name] = folderGroups[name];
     });
+    /* arrowheads only have a DOM node once their group is on the map */
+    builtHeads.forEach(b => { if (b && b.head) _rotateAnnArrowHead(b.ann); });
 
     /* Store in the imported maps registry and build the panel */
     const nameEl = $('#import-name-input');
@@ -4974,6 +5045,7 @@ function annToFeature(a) {
         weight: a.weight, dashStyle: a.dashStyle,
         text: (a.extra && a.extra.text) || undefined
     };
+    if (a.type === 'arrow' && a.extra && a.extra.flag) props.flag = a.extra.flag;
     let geometry;
     if (annIsPoint(a)) {
         if (a.type === 'circle' && a.extra && a.extra.radius) props.radius = a.extra.radius;
@@ -5230,6 +5302,158 @@ function zoomToAllAnnotations() {
     const zoomAllBtn = $('#ann-panel-zoom-all');
     if (zoomAllBtn) zoomAllBtn.addEventListener('click', zoomToAllAnnotations);
 
+    const shareBtn = $('#btn-share');
+    if (shareBtn) shareBtn.addEventListener('click', shareMap);
+
     updateCoordDisplay(null);
     console.log('map-new extras ready: area + circle tools, place search, coordinates, annotation list.');
 })();
+
+/* =====================================================
+   Share via URL
+   The whole annotated view (annotations as GeoJSON + camera) goes into the
+   hash as `#map=<z|j><base64url>`, deflate-raw compressed when the browser
+   has CompressionStream. Opening the link rebuilds the layers.
+   ===================================================== */
+function _b64urlEncode(bytes) {
+    let bin = '';
+    const CHUNK = 0x8000;
+    for (let i = 0; i < bytes.length; i += CHUNK) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+    }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function _b64urlDecode(str) {
+    const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+    const bin = atob(b64 + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+}
+async function _deflateBytes(bytes) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function _inflateBytes(bytes) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+function buildShareState() {
+    const center = map.getCenter();
+    return {
+        v: 1,
+        c: [+center.lat.toFixed(5), +center.lng.toFixed(5)],
+        z: map.getZoom(),
+        f: S.annotations.map(a => {
+            const f = annToFeature(a);
+            if (a._importEntry) f.properties.folder = a._importEntry.name;
+            return f;
+        })
+    };
+}
+
+async function encodeShareToken(state) {
+    const bytes = new TextEncoder().encode(JSON.stringify(state));
+    if (typeof CompressionStream === 'function') {
+        try { return 'z' + _b64urlEncode(await _deflateBytes(bytes)); } catch (_) { /* fall through */ }
+    }
+    return 'j' + _b64urlEncode(bytes);
+}
+
+async function decodeShareToken(token) {
+    if (!token) return null;
+    const flag = token[0];
+    const bytes = _b64urlDecode(token.slice(1));
+    if (flag === 'z') {
+        if (typeof DecompressionStream !== 'function') throw new Error('This browser cannot read a compressed share link.');
+        return JSON.parse(new TextDecoder().decode(await _inflateBytes(bytes)));
+    }
+    if (flag === 'j') return JSON.parse(new TextDecoder().decode(bytes));
+    return null;
+}
+
+async function buildShareUrl() {
+    const base = location.href.split('#')[0];
+    const token = await encodeShareToken(buildShareState());
+    return base + '#map=' + token;
+}
+
+async function shareMap() {
+    if (S.annotations.length === 0) {
+        $('#status-text').textContent = '🔗 Nothing to share — draw or import something first.';
+        return;
+    }
+    let url;
+    try { url = await buildShareUrl(); }
+    catch (err) { console.warn('Share link failed:', err); $('#status-text').textContent = '⚠ Could not build the share link.'; return; }
+
+    /* put it in the address bar too, so the visible URL is the shareable one */
+    try { history.replaceState(null, '', url); } catch (_) { /* too long for the URL bar — clipboard still works */ }
+
+    let copied = false;
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(url); copied = true; }
+    } catch (_) {}
+    if (copied) {
+        $('#status-text').textContent = '🔗 Share link copied to clipboard (' + url.length + ' chars, ' + S.annotations.length + ' annotation' + (S.annotations.length !== 1 ? 's' : '') + ').';
+    } else {
+        window.prompt('Copy this share link:', url);
+        $('#status-text').textContent = '🔗 Share link ready (' + url.length + ' chars, ' + S.annotations.length + ' annotation' + (S.annotations.length !== 1 ? 's' : '') + ').';
+    }
+}
+
+function _readShareToken() {
+    const raw = (location.hash || '').replace(/^#/, '');
+    if (!raw) return null;
+    for (const part of raw.split('&')) {
+        const i = part.indexOf('=');
+        if (i > 0 && part.slice(0, i) === 'map') return part.slice(i + 1) || null;
+    }
+    return null;
+}
+
+function restoreSharedFeatures(features) {
+    const parsed = parseGeoJSONForPreview({ type: 'FeatureCollection', features });
+    let n = 0;
+    parsed.forEach(f => {
+        try {
+            const built = buildFeatureAnnotation(f, false);
+            if (!built) return;
+            built.layer.addTo(map);
+            if (built.head) {
+                built.head.addTo(map);
+                _rotateAnnArrowHead(built.ann);
+            }
+            n++;
+        } catch (err) {
+            console.warn('Skipping shared feature:', err);
+        }
+    });
+    return n;
+}
+
+async function loadShareFromHash() {
+    const token = _readShareToken();
+    if (!token) return false;
+    let state = null;
+    try { state = await decodeShareToken(token); }
+    catch (err) { console.warn('Share link could not be decoded:', err); }
+    if (!state || !Array.isArray(state.f)) {
+        $('#status-text').textContent = '⚠ This share link is invalid or truncated.';
+        return false;
+    }
+    const restored = restoreSharedFeatures(state.f);
+    if (Array.isArray(state.c) && isFinite(state.c[0]) && isFinite(state.c[1])) {
+        map.setView([state.c[0], state.c[1]], (isFinite(state.z) ? state.z : map.getZoom()));
+    } else if (restored > 0) {
+        zoomToAllAnnotations();
+    }
+    if (restored > 0) {
+        $('#status-text').textContent = '🔗 Shared view loaded — ' + restored + ' annotation' + (restored !== 1 ? 's' : '') + '.';
+    }
+    return true;
+}
+
+loadShareFromHash();

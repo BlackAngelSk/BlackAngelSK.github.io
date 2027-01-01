@@ -28,7 +28,10 @@ Legend: `[x]` = done on map.html · `[~]` = implemented and tested on **map-new.
 - [x] **Fullscreen Mode** — One-click fullscreen toggle (hide browser chrome)
 - [ ] **GPS / My Location** — Button to center map on the user real-time GPS position
 - [ ] **Weather/Radar Overlay** — Toggle a weather or precipitation tile layer
-- [ ] **Share via URL** — Encode annotations in the URL hash/query so annotated views can be shared via link
+- [x] **Share via URL** — The 🔗 Share button in the sidebar encodes the current annotations (GeoJSON via `annToFeature()`)
+      plus the camera into the URL hash (`#map=z…` deflate-raw + base64url, plain `#map=j…` fallback), copies the
+      link to the clipboard and rewrites the address bar; opening the link rebuilds every layer (labels, fires,
+      arrows with their arrowheads, circles, polygons) — map-new.html only
 - [ ] **Elevation Profile** — Show elevation chart when measuring distance
 - [ ] **Drawing Replay** — Record drawing actions and replay them as a timelapse
 - [ ] **Dark/Light Theme Toggle** — Switch UI between the current dark theme and a light theme
@@ -93,6 +96,5 @@ top bar + right sidebar with 9 themes (classic, minimal, sidebar-left, dark-pro,
 ## Next steps (not implemented yet)
 
 - Port the five shipped features from map-new.html back to map.html after a visual pass on all 9 themes.
-- Share via URL (encode the `annToFeature()` output in the location hash — the converter already exists for it).
 - Elevation profile for the measure tool (OpenTopoData or a public DEM API).
 - GPS / my-location button (`navigator.geolocation`, works over https or localhost).
