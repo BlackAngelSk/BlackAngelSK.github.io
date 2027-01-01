@@ -958,6 +958,7 @@ var _euBtn = $('#btn-eu'); if (_euBtn) _euBtn.addEventListener('click', toggleEu
    ===================================================== */
 function setTool(tool) {
     /* finish any in-progress drawing */
+    if (_importMove) stopImportMove(true);
     if (S.tool === 'freehand' && S.drawing) finishFreehand();
     if (S.tool === 'arrow' && S.arrowDrawing) finishArrow();
     if (S.tool === 'measure' && S.msPoints.length > 0) finishMeasure();
@@ -1186,8 +1187,11 @@ const labelCancelBtn = $('#label-cancel');
 
 function showLabelInput(latlng, screenPt) {
     S.labelLatLng = latlng;
-    labelWrap.style.left = screenPt.x + 'px';
-    labelWrap.style.top  = (screenPt.y - 50) + 'px';
+    /* keep the popup inside the viewport and clear of the top bar */
+    const x = Math.max(8, Math.min(screenPt.x, window.innerWidth - 280));
+    const y = Math.max(56, Math.min(screenPt.y - 50, window.innerHeight - 90));
+    labelWrap.style.left = x + 'px';
+    labelWrap.style.top  = y + 'px';
     labelWrap.classList.remove('hidden');
     labelInput.value = '';
     labelInput.focus();
@@ -1477,25 +1481,62 @@ function pushUndo(action) {
     updateUndoRedoUI();
 }
 
+/* ── Imported-map aware layer attach / detach ─────
+   A feature that came from an import lives inside its entry's L.layerGroup,
+   not directly on the map. map.removeLayer() on it leaves the group entry
+   behind (panel still counts it, it reappears on toggle), so undo/redo/delete
+   go through these two helpers instead. */
+function _importEntryOf(ann) {
+    return (ann && ann._importEntry && window._importedMaps && window._importedMaps.includes(ann._importEntry)) ? ann._importEntry : null;
+}
+function detachAnnLayer(ann) {
+    const entry = _importEntryOf(ann);
+    if (entry) {
+        entry.layerGroup.removeLayer(ann.layer);
+        if (entry.anns) entry.anns = entry.anns.filter(x => x !== ann);
+        if (entry.features && ann._importFeature) entry.features = entry.features.filter(f => f !== ann._importFeature);
+        try { updateImportedMapsPanel(); } catch (_) {}
+        return;
+    }
+    map.removeLayer(ann.layer);
+    removeArrowHead(ann);
+    if (ann.layer._totalLabel) map.removeLayer(ann.layer._totalLabel);
+}
+function attachAnnLayer(ann) {
+    const entry = _importEntryOf(ann);
+    if (entry) {
+        if (entry.visible !== false) entry.layerGroup.addLayer(ann.layer);
+        if (entry.anns && !entry.anns.includes(ann)) entry.anns.push(ann);
+        if (entry.features && ann._importFeature && !entry.features.includes(ann._importFeature)) entry.features.push(ann._importFeature);
+        try { updateImportedMapsPanel(); } catch (_) {}
+        return;
+    }
+    ann.layer.addTo(map);
+    if (ann.extra && ann.extra.headLayer) ann.extra.headLayer.addTo(map);
+    if (ann.layer._totalLabel) ann.layer._totalLabel.addTo(map);
+}
+
 function undo() {
     if (S.undoStack.length === 0) return;
+    if (_importMove) stopImportMove(true);
     const a = S.undoStack.pop();
     if (a.type === 'add') {
-        map.removeLayer(a.ann.layer);
-        removeArrowHead(a.ann);
+        detachAnnLayer(a.ann);
         S.annotations = S.annotations.filter(x => x.id !== a.ann.id);
     } else if (a.type === 'remove') {
-        a.ann.layer.addTo(map);
-        if (a.ann.extra && a.ann.extra.headLayer) a.ann.extra.headLayer.addTo(map);
-        if (a.ann.layer._totalLabel) a.ann.layer._totalLabel.addTo(map);
-        S.annotations.push(a.ann);
+        attachAnnLayer(a.ann);
+        if (!S.annotations.includes(a.ann)) S.annotations.push(a.ann);
     } else if (a.type === 'clear') {
-        a.anns.forEach(x => {
-            x.layer.addTo(map);
-            if (x.extra && x.extra.headLayer) x.extra.headLayer.addTo(map);
-            if (x.layer._totalLabel) x.layer._totalLabel.addTo(map);
-            S.annotations.push(x);
+        /* restore imported-map groups before the annotations, so attachAnnLayer
+           can put a feature back into its own group */
+        (a.imports || []).forEach(bundle => {
+            const entry = bundle.entry;
+            entry.visible = bundle.visible;
+            if (!window._importedMaps.includes(entry)) window._importedMaps.push(entry);
+            if (entry.visible !== false) entry.layerGroup.addTo(map);
         });
+        a.anns.forEach(x => { attachAnnLayer(x); if (!S.annotations.includes(x)) S.annotations.push(x); });
+        try { updateImportedMapsPanel(); } catch (_) {}
     }
     if (S.tool === 'eraser') { disableEraser(); enableEraser(); }
     S.redoStack.push(a);
@@ -1504,22 +1545,19 @@ function undo() {
 
 function redo() {
     if (S.redoStack.length === 0) return;
+    if (_importMove) stopImportMove(true);
     const a = S.redoStack.pop();
     if (a.type === 'add') {
-        a.ann.layer.addTo(map);
-        if (a.ann.extra && a.ann.extra.headLayer) a.ann.extra.headLayer.addTo(map);
-        S.annotations.push(a.ann);
+        attachAnnLayer(a.ann);
+        if (!S.annotations.includes(a.ann)) S.annotations.push(a.ann);
     } else if (a.type === 'remove') {
-        map.removeLayer(a.ann.layer);
-        removeArrowHead(a.ann);
-        if (a.ann.layer._totalLabel) map.removeLayer(a.ann.layer._totalLabel);
+        detachAnnLayer(a.ann);
         S.annotations = S.annotations.filter(x => x.id !== a.ann.id);
     } else if (a.type === 'clear') {
-        a.anns.forEach(x => {
-            map.removeLayer(x.layer);
-            removeArrowHead(x);
-            if (x.layer._totalLabel) map.removeLayer(x.layer._totalLabel);
-        });
+        a.anns.forEach(x => detachAnnLayer(x));
+        (a.imports || []).forEach(bundle => { map.removeLayer(bundle.entry.layerGroup); });
+        window._importedMaps = [];
+        try { updateImportedMapsPanel(); } catch (_) {}
         S.annotations = [];
     }
     if (S.tool === 'eraser') { disableEraser(); enableEraser(); }
@@ -1550,6 +1588,7 @@ function storeAnnotation(layer, type, coords, extra, options) {
     S.annotations.push(ann);
     pushUndo({ type: 'add', ann });
     updateCount();
+    return ann;
 }
 
 function removeAnnotation(id) {
@@ -1557,29 +1596,31 @@ function removeAnnotation(id) {
     if (i === -1) return;
     const ann = S.annotations[i];
     removeEraserHandlersFor(ann);
-    map.removeLayer(ann.layer);
-    removeArrowHead(ann);
-    /* Also remove the total label tooltip for measurement annotations */
-    if (ann.layer._totalLabel) {
-        map.removeLayer(ann.layer._totalLabel);
-    }
+    detachAnnLayer(ann);
     S.annotations.splice(i, 1);
     pushUndo({ type: 'remove', ann });
     updateCount();
 }
 
 function clearAll() {
-    if (S.annotations.length === 0) return;
+    if (S.annotations.length === 0 && (!window._importedMaps || window._importedMaps.length === 0)) return;
     if (!confirm('Clear all annotations? You can undo this.')) return;
     disableEraser();
+    if (typeof _importMove !== 'undefined' && _importMove) stopImportMove(true);
     const snapshot = S.annotations.slice();
+    const importSnapshot = (window._importedMaps || []).map(entry => ({ entry, visible: entry.visible }));
     S.annotations.forEach(a => {
+        /* imported features go away with their group, not one by one */
+        if (_importEntryOf(a)) return;
         map.removeLayer(a.layer);
         removeArrowHead(a);
         if (a.layer._totalLabel) map.removeLayer(a.layer._totalLabel);
     });
+    (window._importedMaps || []).forEach(entry => map.removeLayer(entry.layerGroup));
+    window._importedMaps = [];
+    try { updateImportedMapsPanel(); } catch (_) {}
     S.annotations = [];
-    pushUndo({ type: 'clear', anns: snapshot });
+    pushUndo({ type: 'clear', anns: snapshot, imports: importSnapshot });
     updateCount();
 }
 
@@ -2087,19 +2128,26 @@ function updateImportedMapsPanel() {
     const expanded = window._importedMapsExpanded;
 
     /* Header */
+    const anyOpen = Object.values(expanded).some(v => v);
     let html = '<div class="panel-header">'
         + '<span class="panel-title">📂 Imported Maps</span>'
-        + '<button class="panel-collapse-all" id="imported-maps-collapse-all">Collapse</button>'
+        + '<button class="panel-collapse-all" id="imported-maps-collapse-all">' + (anyOpen ? 'Collapse' : 'Expand') + '</button>'
         + '</div><div class="panel-body">';
 
     window._importedMaps.forEach((entry, idx) => {
         const featureCount = entry.features ? entry.features.length : 0;
         const isOpen = !!expanded[idx];
+        const moving = !!(typeof _importMove !== 'undefined' && _importMove && _importMove.idx === idx);
         html += '<div class="imported-map-group">'
-            + '<div class="imported-map-row" data-idx="' + idx + '">'
+            + '<div class="imported-map-row' + (moving ? ' moving' : '') + '" data-idx="' + idx + '">'
             + '<input type="checkbox" ' + (entry.visible ? 'checked' : '') + ' class="imported-map-toggle" data-idx="' + idx + '">'
             + '<span class="imported-map-name">' + escapeHtml(entry.name) + '</span>'
             + '<span class="imported-map-count">' + featureCount + '</span>'
+            + '<span class="imported-map-actions">'
+            + '<button type="button" class="imported-map-action move-btn' + (moving ? ' active' : '') + '" data-idx="' + idx + '" title="' + (moving ? 'Stop moving' : 'Move this imported map (drag on the map)') + '">✥</button>'
+            + '<button type="button" class="imported-map-action fit-btn" data-idx="' + idx + '" title="Zoom to this imported map">⤢</button>'
+            + '<button type="button" class="imported-map-action delete-btn" data-idx="' + idx + '" title="Remove this imported map">✕</button>'
+            + '</span>'
             + '<span class="imported-map-chevron' + (isOpen ? ' expanded' : '') + '" data-idx="' + idx + '">▸</span>'
             + '</div>'
             + '<div class="imported-map-features' + (isOpen ? ' expanded' : '') + '" data-idx="' + idx + '">';
@@ -2140,9 +2188,40 @@ function updateImportedMapsPanel() {
         row.addEventListener('click', e => {
             /* Don't double-fire if the checkbox itself was clicked */
             if (e.target.classList.contains('imported-map-toggle')) return;
+            /* action buttons have their own handlers */
+            if (e.target.closest('.imported-map-action')) return;
             const idx = parseInt(row.dataset.idx);
             const cb = row.querySelector('.imported-map-toggle');
             if (cb) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); }
+        });
+    });
+
+    /* Row actions: ✥ move, ⤢ zoom to it, ✕ remove */
+    panel.querySelectorAll('.imported-map-action.move-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+            e.stopPropagation();
+            startImportMove(parseInt(btn.dataset.idx));
+        });
+    });
+    panel.querySelectorAll('.imported-map-action.fit-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const entry = window._importedMaps[parseInt(btn.dataset.idx)];
+            if (!entry) return;
+            try {
+                const b = entry.layerGroup.getBounds();
+                if (b && b.isValid()) map.fitBounds(b.pad(0.2));
+            } catch (_) { /* empty group */ }
+        });
+    });
+    panel.querySelectorAll('.imported-map-action.delete-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const idx = parseInt(btn.dataset.idx);
+            const entry = window._importedMaps[idx];
+            if (!entry) return;
+            if (!confirm('Remove imported map "' + entry.name + '" and its ' + (entry.features ? entry.features.length : 0) + ' features?')) return;
+            removeImportedMap(idx);
         });
     });
 
@@ -2189,6 +2268,130 @@ function updateImportedMapsPanel() {
         });
     }
 }
+
+/* ── Move an imported map (drag the whole group) ───
+   ✥ on a panel row enters move mode: the map stops panning, every layer of
+   that entry follows the pointer, and the stored annotation coords + GeoJSON
+   geometry are shifted with it so export/save keep the new position. */
+var _importMove = null;
+
+function _shiftLatLngsDeep(v, dLat, dLng) {
+    if (v == null) return v;
+    if (typeof v.lat === 'number' && typeof v.lng === 'number') {
+        return L.latLng(v.lat + dLat, v.lng + dLng);
+    }
+    if (typeof v[0] === 'number' && typeof v[1] === 'number') {
+        return [v[0] + dLat, v[1] + dLng];
+    }
+    return v.map(x => _shiftLatLngsDeep(x, dLat, dLng));
+}
+function _shiftGeoJsonDeep(v, dLat, dLng) {
+    /* GeoJSON coordinate order is [lng, lat] */
+    if (v == null) return v;
+    if (typeof v[0] === 'number' && typeof v[1] === 'number') {
+        return [v[0] + dLng, v[1] + dLat];
+    }
+    return v.map(x => _shiftGeoJsonDeep(x, dLat, dLng));
+}
+function _cloneDeepCoords(v) {
+    if (v == null) return v;
+    if (typeof v[0] === 'number') return [v[0], v[1]];
+    if (typeof v.lat === 'number') return [v.lat, v.lng];
+    return v.map(x => _cloneDeepCoords(x));
+}
+
+function startImportMove(idx) {
+    const entry = window._importedMaps[idx];
+    if (!entry) return;
+    if (_importMove && _importMove.idx === idx) { stopImportMove(); return; }
+    if (_importMove) stopImportMove(true);
+    if (S.tool !== 'pan') setTool('pan');
+
+    const layers = [];
+    entry.layerGroup.eachLayer(layer => {
+        if (layer instanceof L.Polyline) {
+            layers.push({ layer, kind: 'line', base: _cloneDeepCoords(layer.getLatLngs()) });
+        } else if (typeof layer.getLatLng === 'function') {
+            const ll = layer.getLatLng();
+            layers.push({ layer, kind: 'point', base: [ll.lat, ll.lng] });
+        }
+    });
+
+    _importMove = {
+        idx,
+        entry,
+        dragging: false,
+        startLL: null,
+        layers,
+        anns: (entry.anns || []).map(ann => ({ ann, base: _cloneDeepCoords(ann.coords) })),
+        feats: (entry.features || []).map(f => ({
+            f, base: f.geometry ? _cloneDeepCoords(f.geometry.coordinates) : null
+        }))
+    };
+
+    map.dragging.disable();
+    map.getContainer().classList.add('import-moving');
+    $('#status-text').textContent = '✥ Moving “' + entry.name + '” — drag on the map to place it · Esc or ✥ to finish';
+    try { updateImportedMapsPanel(); } catch (_) {}
+}
+
+function stopImportMove(silent) {
+    if (!_importMove) return;
+    const had = _importMove.entry;
+    _importMove = null;
+    if (S.tool === 'pan') map.dragging.enable();
+    map.getContainer().classList.remove('import-moving');
+    if (!silent) $('#status-text').textContent = 'Imported map “' + had.name + '” placed.';
+    try { updateImportedMapsPanel(); } catch (_) {}
+}
+
+function _applyImportMove(e) {
+    const m = _importMove;
+    if (!m || !m.dragging || !m.startLL) return;
+    const dLat = e.latlng.lat - m.startLL.lat;
+    const dLng = e.latlng.lng - m.startLL.lng;
+
+    m.layers.forEach(item => {
+        if (item.kind === 'line') {
+            item.layer.setLatLngs(_shiftLatLngsDeep(item.base, dLat, dLng));
+        } else {
+            item.layer.setLatLng([item.base[0] + dLat, item.base[1] + dLng]);
+        }
+    });
+    /* keep the annotation records and the panel's preview features in sync,
+       so Export GeoJSON / Save write the moved position */
+    m.anns.forEach(item => {
+        if (item.base != null) item.ann.coords = _shiftLatLngsDeep(item.base, dLat, dLng);
+    });
+    m.feats.forEach(item => {
+        if (item.f.geometry && item.base != null) item.f.geometry.coordinates = _shiftGeoJsonDeep(item.base, dLat, dLng);
+    });
+    $('#status-text').textContent = '✥ Moving “' + m.entry.name + '” — Δ ' + dLat.toFixed(4) + '°, ' + dLng.toFixed(4) + '°';
+}
+
+function removeImportedMap(idx) {
+    const entry = window._importedMaps[idx];
+    if (!entry) return;
+    if (_importMove && _importMove.idx === idx) stopImportMove(true);
+    if (_importMove && _importMove.idx > idx) _importMove.idx--;
+    map.removeLayer(entry.layerGroup);
+    /* drop its annotations and forget any undo/redo entry that points at them */
+    const anns = entry.anns || [];
+    S.annotations = S.annotations.filter(a => !anns.includes(a));
+    const grab = arr => {
+        for (let i = arr.length - 1; i >= 0; i--) {
+            const a = arr[i];
+            if ((a.type === 'add' || a.type === 'remove') && anns.includes(a.ann)) arr.splice(i, 1);
+            if (a.type === 'clear' && a.anns) a.anns = a.anns.filter(x => !anns.includes(x));
+        }
+    };
+    grab(S.undoStack); grab(S.redoStack);
+    window._importedMaps.splice(idx, 1);
+    try { updateImportedMapsPanel(); } catch (_) {}
+    updateCount();
+    $('#status-text').textContent = 'Removed imported map “' + entry.name + '”.';
+}
+
 /* ── Import Modal Open / Close ─────────────────── */
 function openImportModal() {
     $('#import-modal').classList.remove('hidden');
@@ -2342,6 +2545,7 @@ function confirmImport() {
 
     /* Group by folder for layer control */
     const folderGroups = {};
+    const annByFeature = new Map();   /* preview feature → its stored annotation */
     let count = 0;
     toImport.forEach(f => {
       try {
@@ -2360,7 +2564,8 @@ function confirmImport() {
             /* Store annotation — imported maps are locked (cannot be erased) */
             const prevColor = S.color, prevW = S.weight, prevDS = S.dashStyle;
             S.color = f.color; S.weight = f.weight; S.dashStyle = f.dashStyle;
-            storeAnnotation(layer, f.type, coords, null, { locked: true });
+            const ann = storeAnnotation(layer, f.type, coords, null, { locked: true });
+            annByFeature.set(f, ann);
             S.color = prevColor; S.weight = prevW; S.dashStyle = prevDS;
             layer.addTo(grp);
             count++;
@@ -2380,7 +2585,7 @@ function confirmImport() {
             layer.bindTooltip(f.name || '', { sticky: true, className: 'import-tooltip' });
             const prevColor = S.color;
             S.color = f.fillColor || f.color;
-            storeAnnotation(layer, 'polygon', ring, { text: f.text || f.name }, { locked: true });
+            annByFeature.set(f, storeAnnotation(layer, 'polygon', ring, { text: f.text || f.name }, { locked: true }));
             S.color = prevColor;
             layer.addTo(grp);
             attachHighlightHandler(layer);
@@ -2398,7 +2603,7 @@ function confirmImport() {
                 circle.bindTooltip('Circle · r = ' + fmtDist(f.radius), { sticky: true, className: 'import-tooltip' });
                 const prevC = S.color;
                 S.color = f.color;
-                storeAnnotation(circle, 'circle', ll, { radius: f.radius, text }, { locked: true });
+                annByFeature.set(f, storeAnnotation(circle, 'circle', ll, { radius: f.radius, text }, { locked: true }));
                 S.color = prevC;
                 circle.addTo(grp);
                 count++;
@@ -2411,7 +2616,7 @@ function confirmImport() {
             if (text) marker.bindPopup('<b>' + escapeHtml(text) + '</b>', { maxWidth: 250 });
             const prevColor = S.color;
             S.color = f.color;
-            storeAnnotation(marker, f.type || 'marker', ll, { text }, { locked: true });
+            annByFeature.set(f, storeAnnotation(marker, f.type || 'marker', ll, { text }, { locked: true }));
             S.color = prevColor;
             marker.addTo(grp);
             count++;
@@ -2435,12 +2640,18 @@ function confirmImport() {
     Object.keys(folderGroups).forEach(folderName => {
         const displayName = Object.keys(folderGroups).length === 1 ? importName : importName + ' — ' + folderName;
         const featuresInFolder = toImport.filter(f => (f.folder || 'Imported') === folderName);
-        window._importedMaps.push({
+        const entry = {
             name: displayName,
             layerGroup: folderGroups[folderName],
             features: featuresInFolder,
-            visible: true
+            visible: true,
+            anns: []
+        };
+        featuresInFolder.forEach(f => {
+            const ann = annByFeature.get(f);
+            if (ann) { ann._importFeature = f; ann._importEntry = entry; entry.anns.push(ann); }
         });
+        window._importedMaps.push(entry);
     });
     try { updateImportedMapsPanel(); } catch (err) { console.warn('Imported maps panel failed:', err); }
 
@@ -3388,6 +3599,7 @@ let mouseDown = false;
 map.on('mousedown', e => {
     if (e.originalEvent && e.originalEvent.button !== 0) return; /* only left button */
     mouseDown = true;
+    if (_importMove) { _importMove.dragging = true; _importMove.startLL = e.latlng; return; }
     if (S.tool === 'freehand') startFreehand(e);
     if (S.tool === 'arrow') startArrow(e);
     if (S.tool === 'eraser') eraserDragStart();
@@ -3395,6 +3607,7 @@ map.on('mousedown', e => {
 
 map.on('mousemove', e => {
     S.lastLatLng = e.latlng;
+    if (_importMove && _importMove.dragging) { _applyImportMove(e); return; }
     if (S.tool === 'freehand' && S.drawing) moveFreehand(e);
     if (S.tool === 'arrow' && S.arrowDrawing) moveArrow(e);
     if (S.tool === 'eraser' && S.eraserDragging) eraserDragMove(e);
@@ -3406,6 +3619,7 @@ map.on('mousemove', e => {
 
 map.on('mouseup', e => {
     mouseDown = false;
+    if (_importMove) { _importMove.dragging = false; _importMove.startLL = null; return; }
     if (S.tool === 'freehand' && S.drawing) finishFreehand();
     if (S.tool === 'arrow' && S.arrowDrawing) finishArrow();
     if (S.tool === 'eraser') eraserDragEnd();
@@ -3542,6 +3756,7 @@ document.addEventListener('keydown', e => {
             if (!$('#overlay-modal').classList.contains('hidden')) { closeOverlayModal(); break; }
             if (!$('#save-modal').classList.contains('hidden')) { $('#save-modal').classList.add('hidden'); break; }
             if (overlayPlacement) { cancelOverlayPlacement(); break; }
+            if (_importMove) { stopImportMove(); break; }
                 if (S.tool === 'measure') cancelMeasure();
             if (S.tool === 'label') hideLabelInput();
             if (S.tool === 'polygon' || S.tool === 'circle') cancelDraw();
@@ -4931,8 +5146,8 @@ function renderAnnPanel() {
         };
         mk('⤢', 'Zoom to it', () => zoomToAnnotation(a));
         mk(a._hidden ? '🚫' : '👁', a._hidden ? 'Show on the map' : 'Hide from the map', () => {
-            if (a._hidden) { a.layer.addTo(map); a._hidden = false; }
-            else { map.removeLayer(a.layer); a._hidden = true; }
+            if (a._hidden) { attachAnnLayer(a); a._hidden = false; }
+            else { detachAnnLayer(a); a._hidden = true; }
             renderAnnPanel();
         });
         mk('✎', 'Rename', () => {

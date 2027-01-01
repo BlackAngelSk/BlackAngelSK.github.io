@@ -6,7 +6,7 @@
     <title>Interactive Map — BlackAngelSK</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="icon" href="../logo-mark.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="map-new.css?v=15">
+    <link rel="stylesheet" href="map-new.css?v=16">
 </head>
 <body>
     <div id="map"></div>
@@ -53,15 +53,10 @@
             </div>
         </div>
         <div class="top-bar-right">
-            <button id="btn-lang" class="top-btn top-btn-util" title="Change map language"><span class="lang-flag">🇬🇧</span><span class="lang-code">EN</span></button>
-            <button id="btn-settings" class="top-btn top-btn-util" title="Open layout settings">⚙</button>
-        </div>
-    </div>
-
-    <!-- Theme Switcher (outside top-bar so it's always accessible) -->
-    <div class="theme-switcher-wrap">
-        <button id="theme-switcher-btn" class="top-btn" title="Switch UI theme">🎨</button>
-        <div id="theme-dropdown" class="hidden">
+            <!-- Theme Switcher lives in the top bar row so it can never cover the settings gear -->
+            <div class="theme-switcher-wrap">
+                <button id="theme-switcher-btn" class="top-btn" title="Switch UI theme">🎨</button>
+                <div id="theme-dropdown" class="hidden">
             <div class="theme-dropdown-title">Layout</div>
             <button class="theme-option" data-theme="classic">
                 <span class="theme-opt-icon">🖥️</span>
@@ -128,6 +123,10 @@
                     <span class="theme-opt-desc">Frosted translucent panels</span>
                 </span>
             </button>
+                </div>
+            </div>
+            <button id="btn-lang" class="top-btn top-btn-util" title="Change map language"><span class="lang-flag">🇬🇧</span><span class="lang-code">EN</span></button>
+            <button id="btn-settings" class="top-btn top-btn-util" title="Open layout settings">⚙</button>
         </div>
     </div>
 
@@ -487,7 +486,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
-    <script src="map-new.js?v=15"></script>
+    <script src="map-new.js?v=16"></script>
 
     <!-- Theme Switcher Script -->
     <script>

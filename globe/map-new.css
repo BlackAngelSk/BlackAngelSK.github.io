@@ -1230,11 +1230,12 @@ body.layout-editing #sidebar {
 /* ===================================================
    THEME SWITCHER — Floating button + dropdown
    =================================================== */
+/* Lives inside .top-bar-right so it sits next to ⚙ instead of on top of it */
 .theme-switcher-wrap {
-    position: fixed;
-    top: 10px;
-    right: 10px;
+    position: relative;
     z-index: 1100;
+    display: flex;
+    align-items: center;
 }
 #theme-dropdown {
     position: absolute;
@@ -2571,7 +2572,7 @@ body.layout-editing #sidebar {
     position: fixed;
     /* right of the Leaflet zoom buttons, below the fixed top bar */
     top: 56px; left: 56px;
-    width: 220px;
+    width: 250px;
     max-width: calc(100dvw - 32px);
     max-height: calc(100vh - 120px);
     background: var(--t-bg, rgba(10, 20, 50, 0.92));
@@ -2673,8 +2674,82 @@ body.layout-editing #sidebar {
 }
 
 @media (max-width: 760px) {
-    #imported-maps-panel { top: 52px; left: 52px; width: min(220px, calc(100vw - 210px)); max-height: 45vh; }
+    #imported-maps-panel { top: 52px; left: 52px; width: min(250px, calc(100vw - 210px)); max-height: 45vh; }
 }
+
+/* Row action buttons: move / fit / remove an imported map */
+.imported-map-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.imported-map-action {
+    background: none; border: none; cursor: pointer;
+    color: var(--t-text-dim, rgba(140, 180, 255, 0.6));
+    font-size: 0.75rem; line-height: 1;
+    padding: 2px 4px; border-radius: 4px;
+    transition: all 0.15s;
+}
+.imported-map-action:hover {
+    background: var(--t-bg-sub, rgba(40, 80, 160, 0.35));
+    color: var(--t-text, #c0d8ff);
+}
+.imported-map-action.delete-btn:hover { color: #ff6b6b; }
+.imported-map-action.active {
+    background: var(--t-accent, #4a9eff);
+    color: var(--t-accent-text, #fff);
+}
+.imported-map-row.moving {
+    background: var(--t-bg-sub, rgba(40, 80, 160, 0.3));
+    box-shadow: inset 2px 0 0 var(--t-accent, #4a9eff);
+}
+/* While an imported map is in move mode the map is a drag surface for it */
+.leaflet-container.import-moving,
+.leaflet-container.import-moving .leaflet-interactive { cursor: move !important; }
+
+/* ── Label text input popup (was completely unstyled in map-new) ── */
+#label-input-wrap {
+    position: fixed;
+    z-index: 1600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--t-bg-solid, rgba(10, 20, 50, 0.96));
+    border: 1px solid var(--t-border, rgba(100, 180, 255, 0.5));
+    border-radius: var(--t-radius, 10px);
+    padding: 6px 8px;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    box-shadow: var(--t-shadow, 0 4px 20px rgba(0, 0, 0, 0.5));
+}
+#label-text-input {
+    background: var(--t-bg-sub, rgba(5, 10, 30, 0.6));
+    border: 1px solid var(--t-border-soft, rgba(100, 160, 255, 0.3));
+    border-radius: 6px;
+    color: var(--t-text, #c0d8ff);
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    outline: none;
+    width: clamp(160px, 40vw, 220px);
+    font-family: inherit;
+}
+#label-text-input:focus { border-color: var(--t-accent-hi, rgba(100, 180, 255, 0.7)); }
+#label-text-input::placeholder { color: var(--t-text-dim, rgba(160, 190, 255, 0.5)); }
+#label-ok, #label-cancel {
+    border: 1px solid var(--t-border-soft, rgba(100, 160, 255, 0.3));
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+    padding: 5px 9px;
+    transition: all 0.2s;
+}
+#label-ok { background: rgba(30, 160, 80, 0.7); color: #fff; border-color: rgba(80, 220, 140, 0.5); }
+#label-ok:hover { background: rgba(40, 200, 100, 0.9); }
+#label-cancel { background: rgba(120, 40, 40, 0.7); color: #ffa; border-color: rgba(200, 100, 100, 0.4); }
+#label-cancel:hover { background: rgba(160, 50, 50, 0.9); }
+
+@media (max-width: 760px) {
+    #label-input-wrap { left: 8px !important; right: 8px; width: auto; }
+    #label-text-input { width: 100%; }
+}
+
 
 /* ── Leaflet's own controls vs the fixed chrome ────
    The zoom buttons sat at y=10 (behind the 48px top bar) and the attribution

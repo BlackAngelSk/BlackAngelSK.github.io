@@ -47,6 +47,8 @@ map-new.html is now a superset of map.html. Ported from `map.js`:
       preset / saved map / source kind ("Google Maps KML", "Yandex Map", "GPX Import", "GeoJSON Import")
 - [x] **Imported Maps panel** — one row per import with show/hide checkbox, feature list with colour dots and
       Collapse All; it replaced map-new's ad-hoc second `L.control.layers` (which duplicated the base-layer control)
+- [x] **Move / fit / remove an imported map** (map-new) — each panel row has ✥ (drag the whole group on the
+      map, coordinates + exported GeoJSON follow), ⤢ (zoom to it) and ✕ (remove it with its features)
 - [x] **Single-click country select** — click selects (300 ms debounce), double click still selects and drills into
       regions; border weights/hover and the `_hiddenBySel` guard restored to the map.html values
 
@@ -76,6 +78,17 @@ top bar + right sidebar with 9 themes (classic, minimal, sidebar-left, dark-pro,
 - **Base map switcher was invisible in map-new**: the Leaflet layers control sat at `topright`, under the
   fixed top bar and behind the theme-switcher button (z-index 1000), so Standard/Topographic/Satellite could
   not be reached. It is now a "Base map" section in the sidebar (the control itself is gone).
+- **Label tool was unusable in map-new**: `#label-input-wrap` had no CSS there, so the popup rendered unstyled
+  at the top-left behind the top bar (rect 1440×19 at 0,0) and the OK button could not be clicked. Styled now
+  (theme variables) and clamped to the viewport.
+- **⚙ settings button was covered by the 🎨 theme button**: the floating `.theme-switcher-wrap` sat at
+  `right:10px` on top of `.top-bar-right`, so the whole Layout Settings popup (visibility, UI scale, presets)
+  was unreachable. The switcher now lives inside `.top-bar-right` (verified hittable in all 9 themes).
+- **Undo/redo/clear ignored imported-map groups**: imported features live in an `L.layerGroup`, so
+  `map.removeLayer(ann.layer)` on Undo left the group entry in place (panel still counted 20); Clear all left
+  the registry and panel populated and the group on the map. Attach/detach now go through
+  `attachAnnLayer`/`detachAnnLayer`, imports are snapshotted with the Clear undo, and the annotation list's
+  eye toggle uses the same helpers.
 
 ## Next steps (not implemented yet)
 
