@@ -4,9 +4,8 @@ const reviewsContainer = document.getElementById('reviewsContainer');
 
 // Function to get star display based on rating
 function getStars(rating) {
-    const fullStars = '★'.repeat(rating);
-    const emptyStars = '☆'.repeat(5 - rating);
-    return fullStars + emptyStars;
+    const n = Math.max(0, Math.min(5, parseInt(rating, 10) || 0));
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
 }
 
 // Function to get current date
@@ -15,42 +14,71 @@ function getCurrentDate() {
     return new Date().toLocaleDateString('en-US', options);
 }
 
+// Only allow real http(s)/relative image URLs — blocks javascript: and data: URLs
+function safeImageUrl(url) {
+    const value = String(url || '').trim();
+    if (!value) return '';
+    try {
+        const parsed = new URL(value, window.location.href);
+        return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '';
+    } catch (e) {
+        return '';
+    }
+}
+
+// Build a text node-free element helper (never touches innerHTML with user data)
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+}
+
 // Function to create a review card
 function createReviewCard(dishName, restaurant, rating, reviewText, reviewerName, imageUrl) {
     const reviewCard = document.createElement('div');
     reviewCard.className = 'review-card';
-    
-    // Use default image if none provided
-    const imgContent = imageUrl 
-        ? `<img src="${imageUrl}" alt="${dishName}" class="food-image">`
-        : `<div class="food-image placeholder-default"><span class="placeholder-text">🍽️ ${dishName}</span></div>`;
-    
-    reviewCard.innerHTML = `
-        <div class="review-header">
-            ${imgContent}
-            <div class="rating">
-                <span class="stars">${getStars(parseInt(rating))}</span>
-                <span class="rating-number">${rating}/5</span>
-            </div>
-        </div>
-        <div class="review-content">
-            <h3>${dishName}</h3>
-            <p class="restaurant">🏪 Restaurant: ${restaurant}</p>
-            <p class="review-text">${reviewText}</p>
-            <div class="review-meta">
-                <span class="reviewer">Reviewed by: ${reviewerName}</span>
-                <span class="date">${getCurrentDate()}</span>
-            </div>
-        </div>
-    `;
-    
+
+    const header = el('div', 'review-header');
+
+    // Use default placeholder if no (valid) image is provided
+    const safeUrl = safeImageUrl(imageUrl);
+    if (safeUrl) {
+        const img = document.createElement('img');
+        img.src = safeUrl;
+        img.alt = dishName;
+        img.className = 'food-image';
+        header.appendChild(img);
+    } else {
+        const placeholder = el('div', 'food-image placeholder-default');
+        placeholder.appendChild(el('span', 'placeholder-text', '🍽️ ' + dishName));
+        header.appendChild(placeholder);
+    }
+
+    const ratingDiv = el('div', 'rating');
+    ratingDiv.appendChild(el('span', 'stars', getStars(rating)));
+    ratingDiv.appendChild(el('span', 'rating-number', rating + '/5'));
+    header.appendChild(ratingDiv);
+    reviewCard.appendChild(header);
+
+    const content = el('div', 'review-content');
+    content.appendChild(el('h3', null, dishName));
+    content.appendChild(el('p', 'restaurant', '🏪 Restaurant: ' + restaurant));
+    content.appendChild(el('p', 'review-text', reviewText));
+
+    const meta = el('div', 'review-meta');
+    meta.appendChild(el('span', 'reviewer', 'Reviewed by: ' + reviewerName));
+    meta.appendChild(el('span', 'date', getCurrentDate()));
+    content.appendChild(meta);
+    reviewCard.appendChild(content);
+
     return reviewCard;
 }
 
 // Handle form submission
 reviewForm.addEventListener('submit', function(e) {
     e.preventDefault();
-    
+
     // Get form values
     const dishName = document.getElementById('dishName').value;
     const restaurant = document.getElementById('restaurant').value;
@@ -58,20 +86,20 @@ reviewForm.addEventListener('submit', function(e) {
     const reviewText = document.getElementById('reviewText').value;
     const reviewerName = document.getElementById('reviewerName').value;
     const imageUrl = document.getElementById('imageUrl').value;
-    
+
     // Create and add the new review card
     const newReview = createReviewCard(dishName, restaurant, rating, reviewText, reviewerName, imageUrl);
     reviewsContainer.insertBefore(newReview, reviewsContainer.firstChild);
-    
+
     // Reset the form
     reviewForm.reset();
-    
+
     // Show success message
     alert('Review submitted successfully!');
-    
+
     // Scroll to the reviews section
     document.getElementById('reviews').scrollIntoView({ behavior: 'smooth' });
-    
+
     // Add animation to the new card
     newReview.style.animation = 'slideIn 0.5s ease-out';
 });

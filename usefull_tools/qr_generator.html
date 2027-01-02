@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="../logo-mark.svg" type="image/svg+xml">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QR Code Generator — BlackAngelSK</title>
@@ -576,7 +577,9 @@
           const sec  = wifiSec.value;
           if (!ssid) return '';
           const enc = sec === 'nopass' ? 'nopass' : sec;
-          return 'WIFI:T:' + enc + ';S:' + ssid + ';P:' + pass + ';;';
+          // WIFI: payload — \ ; , " : must be backslash-escaped inside S: / P:
+          const escWifi = (s) => s.replace(/([\\;,":])/g, '\\$1');
+          return 'WIFI:T:' + enc + ';S:' + escWifi(ssid) + ';P:' + escWifi(pass) + ';;';
         }
         default:
           return raw;

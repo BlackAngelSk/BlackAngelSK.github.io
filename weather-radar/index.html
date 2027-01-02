@@ -576,11 +576,13 @@
       #clock .date { display: none; }
 
       .station {
-        top: 8px;
+        top: 44px;
         left: 8px;
         right: 8px;
         width: auto;
-        display: none;
+        display: block;
+        max-height: 32vh;
+        overflow: auto;
       }
       .station.open { display: block; }
 
@@ -871,6 +873,7 @@
       cond: null,
       aq: null,
       place: '',
+      placeSource: '',   // 'search' | 'locate' while a chosen place name should stick
       condKey: '',
       condAbort: null,
       geoAbort: null,
@@ -1022,7 +1025,8 @@
       })
     };
     let labelLayer = null;
-    let currentBasemapKey = hash && hash.basemap ? hash.basemap : 'dark';
+    let currentBasemapKey = (hash && hash.basemap &&
+      Object.prototype.hasOwnProperty.call(basemaps, hash.basemap)) ? hash.basemap : 'dark';
     let currentBasemap = null;
 
     function renderLabels() {
@@ -1129,6 +1133,8 @@
       return frames;
     }
 
+    let feedRetryTimer = null;
+
     function loadFeed(isManual) {
       const keepPath = state.frames[state.index] ? state.frames[state.index].path : null;
       const wasPlaying = state.playing;
@@ -1146,6 +1152,7 @@
           state.frames = frames;
           state.generated = json.generated || 0;
           state.lastLoad = Date.now();
+          if (feedRetryTimer) { clearTimeout(feedRetryTimer); feedRetryTimer = null; }
 
           // keep the same frame if it survived the refresh, else jump to the newest past frame
           let idx = keepPath ? frames.findIndex((f) => f.path === keepPath) : -1;
@@ -1183,7 +1190,9 @@
         })
         .catch((err) => {
           setStatus('radar feed unavailable — ' + err.message + ' · retrying in 60s', true);
-          setTimeout(() => loadFeed(true), 60000);
+          if (!feedRetryTimer) {
+            feedRetryTimer = setTimeout(() => { feedRetryTimer = null; loadFeed(true); }, 60000);
+          }
         });
     }
 
@@ -1746,6 +1755,7 @@
       const zoom = Math.max(map.getZoom(), 9);
       map.flyTo([lat, lon], zoom, { duration: 1.1 });
       state.place = name.split(',')[0];
+      state.placeSource = 'search';
       markLocation(lat, lon, name.split(',').slice(0, 3).join(','));
       writeHash();
     }
@@ -1794,6 +1804,7 @@
           const { latitude, longitude } = pos.coords;
           map.flyTo([latitude, longitude], Math.max(map.getZoom(), 9), { duration: 1.1 });
           state.place = 'You are here';
+          state.placeSource = 'locate';
           markLocation(latitude, longitude, 'You are here');
           writeHash();
           btn.disabled = false;
@@ -1810,6 +1821,7 @@
 
     $('fit').addEventListener('click', () => {
       state.place = '';
+      state.placeSource = '';
       map.flyTo([DEFAULT_VIEW.lat, DEFAULT_VIEW.lon], DEFAULT_VIEW.zoom, { duration: 0.9 });
       writeHash();
     });
@@ -1955,9 +1967,11 @@
 
     /* ── Keyboard ───────────────────────────────────── */
     document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
       if (e.code === 'Space') {
+        if (e.target.closest && e.target.closest('button, a, [role="button"]')) return;
         e.preventDefault();
         setPlaying(!state.playing);
       } else if (e.key === 'ArrowRight') {
@@ -1995,7 +2009,9 @@
       moveDebounce = setTimeout(() => {
         const c = map.getCenter();
         fetchConditions(c.lat, c.lng);
-        if (!state.place) {
+        if (state.placeSource === 'search' || state.placeSource === 'locate') {
+          state.placeSource = '';          // keep the chosen name for this flight only
+        } else {
           reverseGeocode(c.lat, c.lng, (name, country) => {
             state.place = country && country !== name ? name + ', ' + country : name;
             $('st-place').textContent = state.place;
@@ -2015,15 +2031,37 @@
     window.addEventListener('hashchange', () => {
       const h = parseHash();
       if (!h) return;
+      applyHashSettings(h);
       const c = map.getCenter();
       if (Math.abs(c.lat - h.lat) < 1e-4 && Math.abs(c.lng - h.lon) < 1e-4 && map.getZoom() === h.zoom) return;
       map.flyTo([h.lat, h.lon], h.zoom, { duration: 1.0 });
     });
 
+    /* apply the non-positional hash params (scheme, basemap, layers, units) */
+    function applyHashSettings(h) {
+      const setSelect = (id, value) => {
+        const sel = $(id);
+        if (sel && sel.value !== value) {
+          sel.value = value;
+          sel.dispatchEvent(new Event('change'));
+        }
+      };
+      if (h.scheme && Array.from($('scheme').options).some((o) => o.value === h.scheme)) setSelect('scheme', h.scheme);
+      if (h.basemap && Object.prototype.hasOwnProperty.call(basemaps, h.basemap)) setSelect('basemap', h.basemap);
+      if (h.clouds && (h.clouds === '0' || CLOUD_LAYERS[h.clouds])) setSelect('clouds', h.clouds);
+      const setCheck = (id, on) => {
+        const cb = $(id);
+        if (cb && cb.checked !== on) { cb.checked = on; cb.dispatchEvent(new Event('change')); }
+      };
+      setCheck('storm', h.storm === '1');
+      setCheck('fire', h.fire === '1');
+      setSelect('units', h.units === 'imperial' ? 'imperial' : 'metric');
+    }
+
     /* ── Boot ───────────────────────────────────────── */
     // restore state from the URL fragment
     if (hash) {
-      if (hash.scheme && $('scheme').querySelector(`option[value="${hash.scheme}"]`)) {
+      if (hash.scheme && Array.from($('scheme').options).some((o) => o.value === hash.scheme)) {
         state.scheme = parseInt(hash.scheme, 10);
         $('scheme').value = hash.scheme;
       }

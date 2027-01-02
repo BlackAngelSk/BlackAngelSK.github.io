@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>BlackAngelSK — GitHub Pages</title>
-    <meta name="description" content="BlackAngelSK's personal site — browser tools (PDF, images, generators), TF2 MvM guides, Payday 2 builds, games, and school projects.">
+    <title data-i18n="meta.title">BlackAngelSK — GitHub Pages</title>
+    <meta name="description" content="BlackAngelSK's personal site — browser tools (PDF, images, generators), TF2 MvM guides, Payday 2 builds, games, and school projects." data-i18n-attr="content:meta.description">
     <meta name="robots" content="index, follow">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="BlackAngelSK — GitHub Pages">
-    <meta property="og:description" content="Browser tools, TF2 MvM guides, Payday 2 builds, games, and school projects.">
+    <meta property="og:title" content="BlackAngelSK — GitHub Pages" data-i18n-attr="content:meta.title">
+    <meta property="og:description" content="Browser tools, TF2 MvM guides, Payday 2 builds, games, and school projects." data-i18n-attr="content:og.description">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://blackangelsk.github.io/">
     <meta property="og:image" content="https://blackangelsk.github.io/logo.png">
@@ -19,20 +19,26 @@
 
     <link rel="icon" href="logo-mark.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="i18n/i18n.css">
     <script src="title.js" defer></script>
+    <script src="i18n/locales.js" defer></script>
+    <script src="i18n/i18n.js" defer></script>
 </head>
 <body>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <a href="#main-content" class="skip-link" data-i18n="nav.skip">Skip to main content</a>
 
     <header>
         BlackAngelSK.github.io
-        <nav class="nav-tabs" aria-label="Main navigation">
-            <a href="/" class="nav-tab nav-tab--active">Home</a>
-            <a href="/games/" class="nav-tab">Games</a>
-            <a href="/usefull_tools/tools.html" class="nav-tab">Tools</a>
-            <a href="#github-projects" class="nav-tab">Projects</a>
-            <a href="/weather-radar/" class="nav-tab">Radar</a>
+        <nav class="nav-tabs" aria-label="Main navigation" data-i18n-attr="aria-label:nav.label">
+            <a href="./" class="nav-tab nav-tab--active" data-i18n="nav.home">Home</a>
+            <a href="games/" class="nav-tab" data-i18n="nav.games">Games</a>
+            <a href="usefull_tools/tools.html" class="nav-tab" data-i18n="nav.tools">Tools</a>
+            <a href="#github-projects" class="nav-tab" data-i18n="nav.projects">Projects</a>
+            <a href="weather-radar/" class="nav-tab" data-i18n="nav.radar">Radar</a>
         </nav>
+        <div class="lang-switcher" data-lang-switcher>
+            <span class="lang-switcher__icon" aria-hidden="true">🌐</span>
+        </div>
     </header>
 
     <main id="main-content" class="container">
@@ -48,38 +54,38 @@
 |___/_\__,_\__|_\_\/_/ \_\_||_\__, \___|_|___/_|\_\
                               |___/
 </pre>
-            <p class="hero-tagline">Web tools &bull; Games &amp; experiments &bull; TF2 MvM guides &bull; Payday 2 builds &bull; School projects</p>
-            <a href="https://github.com/BlackAngelSk/BlackAngelSK.github.io" class="link-button link-button--hero">View Source on GitHub</a>
+            <p class="hero-tagline" data-i18n="hero.tagline">Web tools &bull; Games &amp; experiments &bull; TF2 MvM guides &bull; Payday 2 builds &bull; School projects</p>
+            <a href="https://github.com/BlackAngelSk/BlackAngelSK.github.io" class="link-button link-button--hero" data-i18n="hero.source">View Source on GitHub</a>
         </section>
 
         <!-- ── Tools ─────────────────────────────────── -->
         <section aria-labelledby="tools-heading">
            <div class="section-inner">
-                <h2 id="tools-heading">Tools</h2>
-                    <p class="section-tagline">Browser-based utilities — everything runs locally, nothing is uploaded to a server.</p>
+                <h2 id="tools-heading" data-i18n="tools.heading">Tools</h2>
+                    <p class="section-tagline" data-i18n="tools.tagline">Browser-based utilities — everything runs locally, nothing is uploaded to a server.</p>
                         <div class="tools-panel">
                         <div class="tool-group">
-                            <span class="tool-group-label">Documents</span>
-                            <a href="usefull_tools/pdf_creator.html" class="link-button" title="Create PDFs from text or images">PDF Creator</a>
-                            <a href="usefull_tools/pdf_tools.html" class="link-button" title="Merge, split, watermark, sign, JPG export, shrink, OCR">PDF Tools</a>
+                            <span class="tool-group-label" data-i18n="tools.group.documents">Documents</span>
+                            <a href="usefull_tools/pdf_creator.html" class="link-button" title="Create PDFs from text or images" data-i18n="tools.pdfCreator" data-i18n-attr="title:tools.pdfCreator.title">PDF Creator</a>
+                            <a href="usefull_tools/pdf_tools.html" class="link-button" title="Merge, split, watermark, sign, JPG export, shrink, OCR" data-i18n="tools.pdfTools" data-i18n-attr="title:tools.pdfTools.title">PDF Tools</a>
                         </div>
                         <div class="tool-group">
-                            <span class="tool-group-label">Images</span>
-                            <a href="usefull_tools/photo_editor.html" class="link-button" title="Simple photo editor with watermark">Photo Editor</a>
-                            <a href="usefull_tools/image_converter.html" class="link-button" title="Batch convert, resize and compress images">Image Converter</a>
+                            <span class="tool-group-label" data-i18n="tools.group.images">Images</span>
+                            <a href="usefull_tools/photo_editor.html" class="link-button" title="Simple photo editor with watermark" data-i18n="tools.photoEditor" data-i18n-attr="title:tools.photoEditor.title">Photo Editor</a>
+                            <a href="usefull_tools/image_converter.html" class="link-button" title="Batch convert, resize and compress images" data-i18n="tools.imageConverter" data-i18n-attr="title:tools.imageConverter.title">Image Converter</a>
                         </div>
                         <div class="tool-group">
-                            <span class="tool-group-label">Generators</span>
-                            <a href="usefull_tools/qr_generator.html" class="link-button" title="QR codes for text, URL, WiFi and more">QR Generator</a>
-                            <a href="usefull_tools/barcode_generator.html" class="link-button" title="CODE128, EAN, UPC, CODE39 and more">Barcode Generator</a>
-                            <a href="usefull_tools/password_generator.html" class="link-button" title="Strong passwords and passphrases">Password Generator</a>
+                            <span class="tool-group-label" data-i18n="tools.group.generators">Generators</span>
+                            <a href="usefull_tools/qr_generator.html" class="link-button" title="QR codes for text, URL, WiFi and more" data-i18n="tools.qrGenerator" data-i18n-attr="title:tools.qrGenerator.title">QR Generator</a>
+                            <a href="usefull_tools/barcode_generator.html" class="link-button" title="CODE128, EAN, UPC, CODE39 and more" data-i18n="tools.barcodeGenerator" data-i18n-attr="title:tools.barcodeGenerator.title">Barcode Generator</a>
+                            <a href="usefull_tools/password_generator.html" class="link-button" title="Strong passwords and passphrases" data-i18n="tools.passwordGenerator" data-i18n-attr="title:tools.passwordGenerator.title">Password Generator</a>
                         </div>
                         <div class="tool-group">
-                            <span class="tool-group-label">Video</span>
-                            <a href="usefull_tools/video_watermark.html" class="link-button link-button--dim" title="Development stopped">Video Watermark</a>
+                            <span class="tool-group-label" data-i18n="tools.group.video">Video</span>
+                            <a href="usefull_tools/video_watermark.html" class="link-button link-button--dim" title="Development stopped" data-i18n="tools.videoWatermark" data-i18n-attr="title:tools.videoWatermark.title">Video Watermark</a>
                         </div>                  
                         <div class="tools-footer">
-                            <a href="usefull_tools/tools.html" class="link-button">All Tools &raquo;</a>
+                            <a href="usefull_tools/tools.html" class="link-button" data-i18n="tools.allTools">All Tools &raquo;</a>
                     </div>
                 </div>
             </div>
@@ -88,51 +94,51 @@
         <!-- ── Games & Interactive ───────────────────── -->
         <section aria-labelledby="games-heading">
             <div class="section-inner">
-                <h2 id="games-heading">Games &amp; Interactive</h2>
-                <p class="section-tagline">Guides, builds, and things to play with.</p>
+                <h2 id="games-heading" data-i18n="games.heading">Games &amp; Interactive</h2>
+                <p class="section-tagline" data-i18n="games.tagline">Guides, builds, and things to play with.</p>
                 <div class="card-grid">
                     <article class="card">
-                        <span class="card-category">Gaming</span>
+                        <span class="card-category" data-i18n="cat.gaming">Gaming</span>
                         <h2>Team Fortress 2</h2>
-                        <p>Mann vs Machine strategy guide — buy orders, class tips &amp; wave breakdowns.</p>
-                        <a href="ft2/tf2.html" class="link-button">MvM Guide</a>
+                        <p data-i18n="game.tf2.desc">Mann vs Machine strategy guide — buy orders, class tips &amp; wave breakdowns.</p>
+                        <a href="ft2/tf2.html" class="link-button" data-i18n="game.tf2.btn">MvM Guide</a>
                     </article>
                     <article class="card">
-                        <span class="card-category">Gaming</span>
+                        <span class="card-category" data-i18n="cat.gaming">Gaming</span>
                         <h2>Payday 2</h2>
-                        <p>Heist builds, skill trees &amp; loadout ideas for every play-style.</p>
-                        <a href="payday-2/index.html" class="link-button">View Builds</a>
+                        <p data-i18n="game.payday.desc">Heist builds, skill trees &amp; loadout ideas for every play-style.</p>
+                        <a href="payday-2/index.html" class="link-button" data-i18n="game.payday.btn">View Builds</a>
                     </article>
                     <article class="card">
-                        <span class="card-category">Roguelike</span>
+                        <span class="card-category" data-i18n="cat.roguelike">Roguelike</span>
                         <h2>Zbojník</h2>
-                        <p>Slovenská rozprávková roguelike — five zones from the Danube to the summit of Kriváň. Turn-based, procedurally generated, permadeath.</p>
-                        <a href="rogue-like-game/zbojnik.html" class="link-button">Play</a>
+                        <p data-i18n="game.zbojnik.desc">Slovenská rozprávková roguelike — five zones from the Danube to the summit of Kriváň. Turn-based, procedurally generated, permadeath.</p>
+                        <a href="rogue-like-game/zbojnik.html" class="link-button" data-i18n="game.zbojnik.btn">Play</a>
                     </article>
                     <article class="card">
-                        <span class="card-category">Interactive</span>
-                        <h2>Maritime Trade Routes</h2>
-                        <p>3-D globe visualisation of global shipping routes, ports, and cargo logistics.</p>
-                        <a href="globe/index.html" class="link-button">Open Globe</a>
-                        <a href="globe/map.html" class="link-button">Annotated Map</a>
+                        <span class="card-category" data-i18n="cat.interactive">Interactive</span>
+                        <h2 data-i18n="game.globe.title">Maritime Trade Routes</h2>
+                        <p data-i18n="game.globe.desc">3-D globe visualisation of global shipping routes, ports, and cargo logistics.</p>
+                        <a href="globe/index.html" class="link-button" data-i18n="game.globe.btn">Open Globe</a>
+                        <a href="globe/map.html" class="link-button" data-i18n="game.globe.btnMap">Annotated Map</a>
                     </article>
                     <article class="card">
-                        <span class="card-category">Live data</span>
-                        <h2>Weather Radar</h2>
-                        <p>Animated precipitation radar for anywhere on the planet — two hours of frames, nowcast, cloud cover, seven colour schemes.</p>
-                        <a href="weather-radar/index.html" class="link-button">Open Radar</a>
+                        <span class="card-category" data-i18n="cat.live">Live data</span>
+                        <h2 data-i18n="game.radar.title">Weather Radar</h2>
+                        <p data-i18n="game.radar.desc">Animated precipitation radar for anywhere on the planet — two hours of frames, nowcast, cloud cover, seven colour schemes.</p>
+                        <a href="weather-radar/index.html" class="link-button" data-i18n="game.radar.btn">Open Radar</a>
                     </article>
                     <article class="card">
-                        <span class="card-category">ASCII</span>
+                        <span class="card-category" data-i18n="cat.ascii">ASCII</span>
                         <h2>Bad Apple!!</h2>
-                        <p>The shadow-art PV re-drawn as text, frame by frame, in the browser &mdash; phosphor bloom, CRT scanlines, four palettes.</p>
-                        <a href="bad-apple/index.html" class="link-button">Watch</a>
+                        <p data-i18n="game.badapple.desc">The shadow-art PV re-drawn as text, frame by frame, in the browser &mdash; phosphor bloom, CRT scanlines, four palettes.</p>
+                        <a href="bad-apple/index.html" class="link-button" data-i18n="game.badapple.btn">Watch</a>
                     </article>
                     <article class="card">
-                        <span class="card-category">Interactive</span>
+                        <span class="card-category" data-i18n="cat.interactive">Interactive</span>
                         <h2>Game of Life</h2>
-                        <p>Conway's Game of Life — draw cells, run the simulation, explore classic patterns.</p>
-                        <a href="game-of-life/index.html" class="link-button">Play</a>
+                        <p data-i18n="game.gol.desc">Conway's Game of Life — draw cells, run the simulation, explore classic patterns.</p>
+                        <a href="game-of-life/index.html" class="link-button" data-i18n="game.gol.btn">Play</a>
                     </article>
                 </div>
             </div>
@@ -141,26 +147,26 @@
         <!-- ── School & Experiments ──────────────────── -->
         <section aria-labelledby="school-heading">
             <div class="section-inner">
-                <h2 id="school-heading">School &amp; Experiments</h2>
-                <p class="section-tagline">Projects from school and late-night ideas.</p>
+                <h2 id="school-heading" data-i18n="school.heading">School &amp; Experiments</h2>
+                <p class="section-tagline" data-i18n="school.tagline">Projects from school and late-night ideas.</p>
                 <div class="card-grid">
                     <article class="card">
-                        <span class="card-category">School</span>
+                        <span class="card-category" data-i18n="cat.school">School</span>
                         <h2>Hviezdoslavov</h2>
-                        <p>School project exploring the life work of Pavol Országh Hviezdoslav.</p>
-                        <a href="hviezodlavov/index.html" class="link-button">View Project</a>
+                        <p data-i18n="school.hviezdoslavov.desc">School project exploring the life work of Pavol Országh Hviezdoslav.</p>
+                        <a href="hviezodlavov/index.html" class="link-button" data-i18n="school.hviezdoslavov.btn">View Project</a>
                     </article>
                     <article class="card">
-                        <span class="card-category">Math</span>
+                        <span class="card-category" data-i18n="cat.math">Math</span>
                         <h2>Aleph-0</h2>
-                        <p>A look at countable infinity and the smallest transfinite cardinal number.</p>
-                        <a href="alepth-0/index.html" class="link-button">Explore</a>
+                        <p data-i18n="school.aleph.desc">A look at countable infinity and the smallest transfinite cardinal number.</p>
+                        <a href="alepth-0/index.html" class="link-button" data-i18n="school.aleph.btn">Explore</a>
                     </article>
                     <article class="card">
-                        <span class="card-category">Art</span>
-                        <h2>ASCII Art</h2>
-                        <p>Turn images into ASCII art in the browser — plus a text-mode drawing editor.</p>
-                        <a href="acii/editor.html" class="link-button">Open Editor</a>
+                        <span class="card-category" data-i18n="cat.art">Art</span>
+                        <h2 data-i18n="school.ascii.title">ASCII Art</h2>
+                        <p data-i18n="school.ascii.desc">Turn images into ASCII art in the browser — plus a text-mode drawing editor.</p>
+                        <a href="acii/editor.html" class="link-button" data-i18n="school.ascii.btn">Open Editor</a>
                     </article>
                 </div>
             </div>
@@ -169,18 +175,18 @@
         <!-- ── GitHub Projects ───────────────────────── -->
         <section aria-labelledby="github-heading" id="github-projects">
             <div class="section-inner">
-                <h2 id="github-heading">GitHub Projects</h2>
-                <p class="section-tagline">Every public repository on my GitHub — loaded live from the GitHub API and cached for an hour.</p>
+                <h2 id="github-heading" data-i18n="gh.heading">GitHub Projects</h2>
+                <p class="section-tagline" data-i18n="gh.tagline">Every public repository on my GitHub — loaded live from the GitHub API and cached for an hour.</p>
                 <div class="repo-controls">
-                    <label class="visually-hidden" for="repo-search">Filter repositories</label>
-                    <input id="repo-search" class="repo-search" type="search" placeholder="filter by name, description or language…" autocomplete="off" spellcheck="false">
-                    <span id="repo-count" class="repo-count" aria-live="polite">Loading…</span>
+                    <label class="visually-hidden" for="repo-search" data-i18n="gh.filterLabel">Filter repositories</label>
+                    <input id="repo-search" class="repo-search" type="search" placeholder="filter by name, description or language…" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:gh.searchPlaceholder">
+                    <span id="repo-count" class="repo-count" aria-live="polite" data-i18n="gh.loading">Loading…</span>
                 </div>
                 <div class="card-grid" id="repo-grid">
-                    <p class="repo-empty">Loading repositories…</p>
+                    <p class="repo-empty" data-i18n="gh.loadingRepos">Loading repositories…</p>
                 </div>
                 <p class="repo-source">
-                    <a href="https://github.com/BlackAngelSk?tab=repositories" class="link-button" target="_blank" rel="noopener noreferrer">All Repositories on GitHub &raquo;</a>
+                    <a href="https://github.com/BlackAngelSk?tab=repositories" class="link-button" target="_blank" rel="noopener noreferrer" data-i18n="gh.allRepos">All Repositories on GitHub &raquo;</a>
                 </p>
             </div>
         </section>
@@ -188,25 +194,25 @@
         <!-- ── Legacy ────────────────────────────────── -->
         <section aria-labelledby="legacy-heading">
             <div class="section-inner">
-                <h2 id="legacy-heading">Legacy</h2>
+                <h2 id="legacy-heading" data-i18n="legacy.heading">Legacy</h2>
                 <div class="card-grid">
                     <article class="card">
-                        <span class="card-category">Legacy</span>
-                        <h2>Old Site</h2>
-                        <p>The original version of this site, preserved for reference.</p>
-                        <a href="indexold.html" class="link-button">Visit Old Site</a>
+                        <span class="card-category" data-i18n="legacy.heading">Legacy</span>
+                        <h2 data-i18n="legacy.oldsite.title">Old Site</h2>
+                        <p data-i18n="legacy.oldsite.desc">The original version of this site, preserved for reference.</p>
+                        <a href="indexold.html" class="link-button" data-i18n="legacy.oldsite.btn">Visit Old Site</a>
                     </article>
                 </div>
             </div>
         </section>
 
         <noscript>
-            <p>JavaScript is disabled — the binary background animation will not play.</p>
+            <p data-i18n="noscript.text">JavaScript is disabled — the binary background animation will not play.</p>
         </noscript>
     </main>
 
     <footer>
-        &copy; 2026 BlackAngelSK. All Rights Reserved.
+        <span data-i18n="footer.copy">&copy; 2026 BlackAngelSK. All Rights Reserved.</span>
     </footer>
 
     <script>
@@ -419,19 +425,31 @@
             }
 
             function timeAgo(iso) {
-                const t = Date.parse(iso || '');
-                if (isNaN(t)) return '';
-                const s = Math.max(0, (Date.now() - t) / 1000);
-                if (s < 60) return 'just now';
+                const ts = Date.parse(iso || '');
+                if (isNaN(ts)) return '';
+                const s = Math.max(0, (Date.now() - ts) / 1000);
+                const tt = function (key, n) {
+                    return (window.I18n ? window.I18n.t(key, { n: n }) : fallbackTime(key, n));
+                };
+                if (s < 60) return window.I18n ? window.I18n.t('time.justNow') : 'just now';
                 const m = s / 60;
-                if (m < 60) return Math.floor(m) + 'm ago';
+                if (m < 60) return tt('time.m', Math.floor(m));
                 const h = m / 60;
-                if (h < 24) return Math.floor(h) + 'h ago';
+                if (h < 24) return tt('time.h', Math.floor(h));
                 const d = h / 24;
-                if (d < 30) return Math.floor(d) + 'd ago';
+                if (d < 30) return tt('time.d', Math.floor(d));
                 const mo = d / 30.44;
-                if (mo < 12) return Math.floor(mo) + 'mo ago';
-                return Math.floor(mo / 12) + 'y ago';
+                if (mo < 12) return tt('time.mo', Math.floor(mo));
+                return tt('time.y', Math.floor(mo / 12));
+            }
+
+            function fallbackTime(key, n) {
+                const short = { 'time.m': 'm ago', 'time.h': 'h ago', 'time.d': 'd ago', 'time.mo': 'mo ago', 'time.y': 'y ago' };
+                return n + (short[key] || '');
+            }
+
+            function tr(key, vars) {
+                return window.I18n ? window.I18n.t(key, vars) : key;
             }
 
             function normalize(list) {
@@ -463,9 +481,9 @@
                 card.dataset.search = repo._search;
 
                 card.appendChild(el('span', 'card-category',
-                    repo.archived ? 'Archived' : (repo.language || 'Repo')));
+                    repo.archived ? tr('gh.archived') : (repo.language || tr('gh.repo'))));
                 card.appendChild(el('h2', null, repo.name));
-                card.appendChild(el('p', null, repo.description || 'No description provided.'));
+                card.appendChild(el('p', null, repo.description || tr('gh.noDesc')));
 
                 const meta = el('div', 'repo-meta');
                 if (repo.language) {
@@ -476,7 +494,7 @@
                     lang.appendChild(document.createTextNode(repo.language));
                     meta.appendChild(lang);
                 }
-                if (repo.fork) meta.appendChild(el('span', null, 'fork'));
+                if (repo.fork) meta.appendChild(el('span', null, tr('gh.fork')));
                 if (repo.stargazers_count) {
                     meta.appendChild(el('span', null, '\u2605 ' + repo.stargazers_count));
                 }
@@ -484,14 +502,17 @@
                     meta.appendChild(el('span', null, '\u2442 ' + repo.forks_count));
                 }
                 const when = timeAgo(repo.pushed_at || repo.updated_at);
-                if (when) meta.appendChild(el('span', null, 'updated ' + when));
+                if (when) {
+                    const updated = window.I18n ? tr('gh.updated', { time: when }) : ('updated ' + when);
+                    meta.appendChild(el('span', null, updated));
+                }
                 card.appendChild(meta);
 
-                const link = el('a', 'link-button', 'Open Repo');
+                const link = el('a', 'link-button', tr('gh.openRepo'));
                 link.href = repo.html_url;
                 link.target = '_blank';
                 link.rel = 'noopener noreferrer';
-                link.setAttribute('aria-label', 'Open ' + repo.name + ' on GitHub');
+                link.setAttribute('aria-label', tr('gh.openAria', { name: repo.name }));
                 card.appendChild(link);
 
                 return card;
@@ -506,8 +527,8 @@
                 grid.textContent = '';
                 if (!shown.length) {
                     grid.appendChild(el('p', 'repo-empty', allRepos.length
-                        ? 'No repository matches "' + search.value.trim() + '".'
-                        : 'No public repositories found.'));
+                        ? tr('gh.noMatch', { q: search.value.trim() })
+                        : tr('gh.noPublic')));
                 } else {
                     const frag = document.createDocumentFragment();
                     shown.forEach(function (repo) { frag.appendChild(makeCard(repo)); });
@@ -515,8 +536,8 @@
                 }
 
                 countEl.textContent = q
-                    ? shown.length + ' / ' + allRepos.length + ' repositories'
-                    : allRepos.length + (allRepos.length === 1 ? ' repository' : ' repositories');
+                    ? tr('gh.countFiltered', { shown: shown.length, total: allRepos.length, n: allRepos.length })
+                    : tr('gh.count', { n: allRepos.length });
             }
 
             function render(repos) {
@@ -548,16 +569,17 @@
                 grid.textContent = '';
                 const p = el('p', 'repo-empty');
                 p.appendChild(document.createTextNode(
-                    'Could not load repositories from GitHub' +
-                    (reason ? ' (' + reason + ')' : '') + '. '));
-                const a = el('a', null, 'Browse them on GitHub →');
+                    tr('gh.error', { reason: reason || '' })));
+                const a = el('a', null, tr('gh.browse'));
                 a.href = 'https://github.com/' + USER + '?tab=repositories';
                 a.target = '_blank';
                 a.rel = 'noopener noreferrer';
                 p.appendChild(a);
                 grid.appendChild(p);
-                countEl.textContent = 'unavailable';
+                countEl.textContent = tr('gh.unavailable');
             }
+
+            let lastError = null;
 
             function load() {
                 const cached = readCache();
@@ -578,12 +600,29 @@
                         render(repos);
                     })
                     .catch(function (err) {
-                        showError(err && err.message ? err.message : 'network error');
+                        lastError = err && err.message ? err.message : 'network error';
+                        showError(lastError);
                     });
             }
 
+            function init() {
+                if (window.I18n && window.I18n.onChange) {
+                    window.I18n.onChange(function () {
+                        if (allRepos.length) applyFilter();
+                        else if (lastError !== null) showError(lastError);
+                    });
+                }
+                load();
+            }
+
             search.addEventListener('input', applyFilter);
-            load();
+
+            /* wait for DOMContentLoaded so the deferred i18n scripts have run */
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
         })();
     </script>
 </body>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
+    <link rel="icon" href="../logo-mark.svg" type="image/svg+xml">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Basic Photo Editor Pro</title>
@@ -2784,27 +2785,26 @@
       ctx.drawImage(drawSrc, 0, 0, canvas.width, canvas.height);
       ctx.filter = 'none';
 
-      // Sharpen via unsharp mask
+      // Sharpen via unsharp mask: out = base + amount * (base - blurred)
       const sharpAmt = Number(sharpenEl.value);
       if (sharpAmt > 0) {
-        const strength = sharpAmt / 100 * 2;
+        const strength = sharpAmt / 100;                    // 0..1
+        const cw = canvas.width, ch = canvas.height;
         const tempC = document.createElement('canvas');
-        tempC.width = canvas.width; tempC.height = canvas.height;
+        tempC.width = cw; tempC.height = ch;
         const tctx = tempC.getContext('2d');
-        tctx.filter = `blur(${1 + strength}px)`;
-        tctx.drawImage(drawSrc, 0, 0, canvas.width, canvas.height);
-        ctx.save();
-        ctx.globalCompositeOperation = 'overlay';
-        ctx.globalAlpha = strength * 0.4;
-        ctx.drawImage(tempC, 0, 0);
-        ctx.restore();
-        ctx.save();
-        ctx.globalCompositeOperation = 'difference';
-        ctx.drawImage(tempC, 0, 0);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = strength * 0.15;
-        ctx.drawImage(canvas, 0, 0);
-        ctx.restore();
+        tctx.filter = `blur(${Math.max(0.5, strength * 2)}px)`;
+        tctx.drawImage(canvas, 0, 0, cw, ch);
+        const baseData = ctx.getImageData(0, 0, cw, ch);
+        const blurData = tctx.getImageData(0, 0, cw, ch);
+        const a = baseData.data, b = blurData.data;
+        for (let i = 0; i < a.length; i += 4) {
+          for (let c = 0; c < 3; c++) {
+            const v = a[i + c] + strength * (a[i + c] - b[i + c]);
+            a[i + c] = v < 0 ? 0 : v > 255 ? 255 : v;
+          }
+        }
+        ctx.putImageData(baseData, 0, 0);
       }
 
       // Temperature & Tint via color overlay
@@ -3087,6 +3087,7 @@
           previewMode: previewMode.value, splitPos: splitPos.value, brightness: brightness.value, contrast: contrast.value, saturate: saturate.value,
           hueRotate: hueRotate.value, sepia: sepiaEl.value, grayscale: grayscaleEl.value,
           invertColors: invertColors.checked, imgBlur: imgBlurEl.value, vignette: vignetteEl.value,
+          sharpen: sharpenEl.value, temperature: temperatureEl.value, tint: tintEl.value,
           watermarkText: watermarkText.value, textPos: textPos.value, fontFamily: fontFamily.value,
           textColor: textColor.value, textIsBold, textIsItalic,
           textOpacity: textOpacity.value, textSize: textSize.value, textRotate: textRotate.value,
@@ -3120,6 +3121,7 @@
       brightness.value = c.brightness ?? 100; contrast.value = c.contrast ?? 100; saturate.value = c.saturate ?? 100;
       hueRotate.value = c.hueRotate ?? 0; sepiaEl.value = c.sepia ?? 0; grayscaleEl.value = c.grayscale ?? 0;
       invertColors.checked = c.invertColors ?? false; imgBlurEl.value = c.imgBlur ?? 0; vignetteEl.value = c.vignette ?? 0;
+      sharpenEl.value = c.sharpen ?? 0; temperatureEl.value = c.temperature ?? 0; tintEl.value = c.tint ?? 0;
       watermarkText.value = c.watermarkText ?? DEFAULT_WATERMARK_TEXT; textPos.value = c.textPos ?? 'bottom-right';
       fontFamily.value = c.fontFamily ?? 'Arial, sans-serif';
       textColor.value = c.textColor ?? '#ffffff';
@@ -3243,7 +3245,16 @@
       img.onload = () => {
         canvas.width = img.naturalWidth; canvas.height = img.naturalHeight; hasImage = true;
         customTextPos = null; customLogoPos = null; cropMode = false; isCropping = false; cropRect = null; activeSnapGuides = [];
-        imageLayers = []; selectedLayerId = null; pickBgColorMode = false; refreshLayerControls();
+        // keep the layer stack: the base layer follows the new photo, extras move with the pixels
+        if (imageLayers.length) {
+          const base = imageLayers.find(l => l.id === 'layer_base');
+          if (base) { base.src = img.src; base.img = img; base.x = canvas.width / 2; base.y = canvas.height / 2; }
+          imageLayers.forEach(l => { if (l.id !== 'layer_base') { l.x -= sx; l.y -= sy; } });
+          selectedLayerId = base ? base.id : (imageLayers[0]?.id || null);
+        } else {
+          selectedLayerId = null;
+        }
+        pickBgColorMode = false; refreshLayerControls();
         initDrawOverlay(); refreshCropButtons(); updateResizeInputs(); redraw(); pushHistory(); scheduleAutoSave();
       };
       img.src = temp.toDataURL('image/png');
@@ -4555,6 +4566,8 @@
       const scaleY = canvas.height / selected.img.naturalHeight;
       const fitScale = Math.min(scaleX, scaleY);
       selected.scale = Math.round(fitScale * 100);
+      selected.scaleX = selected.scale;
+      selected.scaleY = selected.scale;
       selected.x = canvas.width / 2;
       selected.y = canvas.height / 2;
       layerScale.value = String(selected.scale);

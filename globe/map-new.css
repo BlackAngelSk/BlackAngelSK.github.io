@@ -29,7 +29,7 @@ body {
     position: fixed;
     top: 0; left: 0; right: 0;
     height: 48px;
-    z-index: 1000;
+    z-index: 1200;   /* above #settings-panel (1100) so the theme dropdown is not covered */
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1215,6 +1215,20 @@ body.layout-editing #sidebar {
 }
 
 /* ── Responsive ────────────────────────────────── */
+@media (max-width: 900px) {
+    #top-bar {
+        overflow-x: auto;
+        overflow-y: hidden;
+        gap: 8px;
+        scrollbar-width: none;
+    }
+    #top-bar::-webkit-scrollbar { display: none; }
+    .top-bar-left, .top-bar-center, .top-bar-right { flex: 0 0 auto; }
+    .top-title { display: none; }
+    .top-tool-btn { min-width: 38px; padding: 3px 6px; }
+    .top-tool-label { display: none; }
+}
+
 @media (max-width: 768px) {
     #sidebar {
         width: 140px;

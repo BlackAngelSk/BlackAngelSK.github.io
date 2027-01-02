@@ -391,7 +391,7 @@
         l.l1.material.opacity = show2 ? Math.min(0.5, 0.3 - (time - l.t0) * 0.01) : 0;
         l.l2.material.opacity = show2 ? Math.min(0.5, 0.3 - (time - l.t0) * 0.01) : 0;
       }
-      elCount = Math.min(cnt, MAX_CORR);
+      elCount = cnt;   /* three columns × MAX_CORR dots */
     }
 
     /* ==========================================
@@ -441,9 +441,9 @@
       }
     }
 
-    function tickMenger(time) {
+    function tickMenger(time, dt) {
       var cnt = 0;
-      mengerGrp.rotation.y += 0.002;
+      if (playing) mengerGrp.rotation.y += (dt || 0.016) * 0.12 * animSpeed;
       mengerGrp.rotation.x = Math.sin(time * 0.3) * 0.08;
       for (var i = 0; i < mengerEls.length; i++) {
         var e = mengerEls[i], show = time >= e.t0, el2 = time - e.t0;
@@ -715,7 +715,7 @@
       if (curMode === 'spiral') tickSpiral(time);
       else if (curMode === 'hotel') tickHotel(dt * animSpeed, time);
       else if (curMode === 'corr') tickCorr(time);
-      else if (curMode === 'menger') tickMenger(time);
+      else if (curMode === 'menger') tickMenger(time, dt);
       else if (curMode === 'cantor') tickCantor(time);
       else if (curMode === 'rationals') tickRationals(time);
       document.getElementById('counter-number').textContent = elCount;

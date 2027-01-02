@@ -169,12 +169,15 @@
                 grid[r][c] = Math.random() < 0.3 ? 1 : 0;
     }
 
-    btnPlay.addEventListener('click', togglePlay);
-    btnStep.addEventListener('click', function () { step(); draw(); });
-    btnClear.addEventListener('click', function () {
+    function clearGrid() {
         grid = makeGrid(); generation = 0; running = false;
         btnPlay.textContent = '\u25B6 Play'; btnPlay.classList.remove('active');
-    });
+        draw();
+    }
+
+    btnPlay.addEventListener('click', togglePlay);
+    btnStep.addEventListener('click', function () { step(); draw(); });
+    btnClear.addEventListener('click', clearGrid);
     btnRandom.addEventListener('click', doRandom);
     gridTog.addEventListener('change', function () { showGrid = gridTog.checked; });
     presetSel.addEventListener('change', function () {
@@ -187,7 +190,7 @@
         switch (e.key.toLowerCase()) {
             case ' ': e.preventDefault(); togglePlay(); break;
             case 's': step(); draw(); break;
-            case 'c': grid = makeGrid(); generation = 0; break;
+            case 'c': clearGrid(); break;
             case 'r': doRandom(); break;
         }
     });

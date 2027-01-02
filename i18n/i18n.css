@@ -1,0 +1,49 @@
+/* ── Language switcher ─────────────────────────────── */
+.lang-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 8px;
+}
+
+.lang-switcher__icon {
+    font-size: 16px;
+    line-height: 1;
+    color: #00ff00;
+}
+
+.lang-switcher__select {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #00ff00;
+    background: #1a1a1a;
+    border: 1px solid #00ff00;
+    padding: 6px 8px;
+    max-width: 170px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.lang-switcher__select:hover {
+    background: #00ff00;
+    color: #000;
+}
+
+.lang-switcher__select:focus {
+    outline: 2px dashed #00ff00;
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .lang-switcher {
+        margin-left: 0;
+    }
+
+    .lang-switcher__select {
+        font-size: 10px;
+        padding: 4px 6px;
+        max-width: 130px;
+    }
+}

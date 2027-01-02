@@ -284,8 +284,8 @@
         try {
             await video.play();
         } catch (err) {
+            showOverlay('PLAY');   // resets the note, so set the error afterwards
             overlayNote.textContent = 'playback blocked — press PLAY again';
-            showOverlay('PLAY');
             return;
         }
         state.started = true;
@@ -387,7 +387,10 @@
     });
 
     document.addEventListener('keydown', (e) => {
-        if (e.target instanceof HTMLInputElement) return;
+        const t = e.target;
+        if (t && (t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        /* range/checkbox/button inputs keep shortcuts alive (the seek slider keeps focus after a drag) */
+        if (t instanceof HTMLInputElement && ['range', 'checkbox', 'radio', 'button', 'submit'].indexOf((t.type || '').toLowerCase()) === -1) return;
         const k = e.key.toLowerCase();
         if (k === ' ' || k === 'k') { e.preventDefault(); toggle(); }
         else if (k === 'p') { btnPalette.click(); }

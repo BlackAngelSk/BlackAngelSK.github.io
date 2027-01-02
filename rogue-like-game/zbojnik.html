@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
+    <link rel="icon" href="../logo-mark.svg" type="image/svg+xml">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZBOJNÍK — slovenská rozprávková roguelike</title>
@@ -89,6 +90,14 @@ input[type=text]{font-family:inherit;font-size:13px;padding:7px 9px;background:#
 .hi{color:var(--gold)}
 .dim{color:var(--cream-dim)}
 .stat-line{margin:2px 0}
+
+/* ── Touch controls (phones / tablets) ──────────────── */
+#touchBar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;gap:6px;padding:6px;
+  background:rgba(16,12,9,.95);border-top:2px solid var(--red);justify-content:center;flex-wrap:wrap}
+#touchBar button{padding:10px 12px;font-size:15px;min-width:58px;touch-action:manipulation}
+@media (hover:none), (pointer:coarse){
+  #touchBar{display:flex}
+}
 </style>
 </head>
 <body>
@@ -257,6 +266,16 @@ input[type=text]{font-family:inherit;font-size:13px;padding:7px 9px;background:#
       <button id="btnVictoryTitle">Titulka / Title</button>
     </div>
   </div>
+</div>
+
+<!-- ── Touch controls (shown on touch devices) ─────── -->
+<div id="touchBar" role="group" aria-label="Dotykové ovládanie / Touch controls">
+  <button type="button" id="tWait" title="Čakať / Wait">⏳</button>
+  <button type="button" id="tThrow" title="Hodiť valaškou / Throw">🎯</button>
+  <button type="button" id="tUp" title="Nahor / Up">▲</button>
+  <button type="button" id="tDown" title="Dolu / Down">▼</button>
+  <button type="button" id="tInv" title="Batoh / Inventory">🎒</button>
+  <button type="button" id="tPause" title="Pauza / Pause">⏸</button>
 </div>
 
 <script>
@@ -1445,23 +1464,63 @@ function useItem(n) {
       if (def.atk) { p.statuses.atk = { turns: def.atkTurns, value: def.atk }; log(`Tatranský čaj: +${def.atk} útok na ${def.atkTurns} ťahov.`, 'y'); }
       if (def.drunkTurns) { p.drunk = def.drunkTurns; log('Hlavu máš ťažkú — tento ťah len sedíš. / You are too drunk to move this turn.', 'b'); }
       break;
-    case 'weapon':
-      if (p.weapon) log(`Odkladáš ${ITEMS[p.weapon] ? ITEMS[p.weapon].sk : 'zbraň'}.`, 'sys');
+    case 'weapon': {
+      const oldWeapon = p.weapon;
+      if (oldWeapon) {
+        // Free the slot this weapon is leaving, then stow the old one in it.
+        if ((entry.count || 1) <= 1) {
+          removeFromInv(slot);
+          if (!addToInv(oldWeapon, 1)) {
+            p.inv.splice(slot, 0, entry);                 // put the new weapon back
+            log('Batoh je plný — nemáš kam odložiť starú zbraň. / Your pack is full!', 'sys');
+            return false;
+          }
+        } else {
+          entry.count -= 1;
+          if (!addToInv(oldWeapon, 1)) {
+            entry.count += 1;
+            log('Batoh je plný — nemáš kam odložiť starú zbraň. / Your pack is full!', 'sys');
+            return false;
+          }
+        }
+        consumed = false;
+        log(`Odkladáš ${ITEMS[oldWeapon] ? ITEMS[oldWeapon].sk : 'zbraň'}.`, 'sys');
+      }
       p.weapon = entry.id;
       if (entry.id === 'valaska' || entry.id === 'jvalaska') p.charges = CFG.VALASKA_CHARGES;
       log(`Berieš ${def.sk} (+${def.atk} útok). / You wield ${def.en}.`, 'g');
       break;
-    case 'armour':
-      if (p.armour) addToInv(p.armour, 1);
-      p.armour = entry.id; consumed = false; removeFromInv(slot);
+    }
+    case 'armour': {
+      const oldArmour = p.armour;
+      removeFromInv(slot);
+      if (oldArmour && !addToInv(oldArmour, 1)) {
+        p.inv.splice(slot, 0, entry);
+        log('Batoh je plný — nemáš kam odložiť staré oblečenie. / Your pack is full!', 'sys');
+        return false;
+      }
+      p.armour = entry.id; consumed = false;
       log(`Obliekaš si ${def.sk} (+${def.def} obrana). / You wear ${def.en}.`, 'g');
       break;
-    case 'head':
-      if (p.head) addToInv(p.head, 1);
-      p.head = entry.id; consumed = false; removeFromInv(slot);
+    }
+    case 'head': {
+      const oldHead = p.head;
+      removeFromInv(slot);
+      if (oldHead && !addToInv(oldHead, 1)) {
+        p.inv.splice(slot, 0, entry);
+        log('Batoh je plný — nemáš kam odložiť starý klobúk. / Your pack is full!', 'sys');
+        return false;
+      }
+      p.head = entry.id; consumed = false;
       log(`Nasádzaš si ${def.sk}. / You put on ${def.en}.`, 'g');
       break;
+    }
     case 'tool':
+      consumed = false;
+      if (entry.id === 'kamzik') {
+        log('Kozí roh nosíš na pleci — dáva +1 útok, kým ho máš v batohu. / The chamois horn gives +1 ATK while carried.', 'sys');
+        return false;
+      }
       if (entry.id === 'fujara' || entry.id === 'jfujara') {
         if (p.fujaraCd > 0) { log(`Fujara odpočíva ešte ${p.fujaraCd} ťahov. / The fujara needs ${p.fujaraCd} more turns.`, 'sys'); return false; }
         const turns = def.sleepTurns;
@@ -1581,6 +1640,7 @@ function pickupHere() {
   const npc = npcAt(p.x, p.y);
   if (npc) { interactNpc(npc); return true; }
   if (!it) { log('Tu nič nie je. / Nothing here to pick up.', 'sys'); return false; }
+  if (it.thrown) { recoverThrownValaska(); return true; }
   if (it.id === 'dukat') {
     p.gold += it.count;
     G.gold += it.count;
@@ -1657,7 +1717,8 @@ function renderShop() {
     div.innerHTML = `<span class="n">+${Math.max(1, Math.round(d.price * 0.5))} dk</span><span class="sk">${d.sk}</span><span class="st">predať / sell</span>`;
     div.onclick = () => {
       p.gold += Math.max(1, Math.round(d.price * 0.5));
-      removeFromInv(o.idx2);
+      o.it.count = (o.it.count || 1) - 1;
+      if (o.it.count <= 0) removeFromInv(o.idx2);
       log(`Predal si ${d.sk}. / You sell ${d.en}.`, 'y');
       renderShop();
     };
@@ -1668,9 +1729,8 @@ function renderShop() {
 function buyFromShop(i) {
   const s = G.shopNpc.stock[i], p = G.player, d = ITEMS[s.id];
   if (p.gold < s.price) { log('Málo dukátov! / Not enough ducats!', 'sys'); return; }
-  if (!d.stack && p.inv.length >= p.invSlots) { log('Batoh je plný! / Your pack is full!', 'sys'); return; }
+  if (!addToInv(s.id, 1)) { log('Batoh je plný! / Your pack is full!', 'sys'); return; }
   p.gold -= s.price;
-  addToInv(s.id, 1);
   sfx.loot();
   log(`Kúpil si ${d.sk} za ${s.price} dukátov. / You buy ${d.en}.`, 'y');
   renderShop();
@@ -1792,6 +1852,10 @@ function triggerVictory() {
  * CORE TURN FLOW (used by sections 11–16)
  *   player acts → statuses & hazards → every visible enemy acts → fog redraw
  * ==========================================================================*/
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
 function log(text, cls) {
   if (!Array.isArray(G.logs)) G.logs = [];
   G.logs.push({ t: text, c: cls || 'sys', turn: G.turn });
@@ -1844,7 +1908,7 @@ function onEnterTile(x, y) {
   }
   // Walking onto loot picks it up: no key-hunting, and the player can never get
   // stuck on a tile that has an item on it (G still works as an explicit "take").
-  if (itemAt(p.x, p.y)) pickupHere();
+  if (itemAt(p.x, p.y)) pickupHere();   // thrown valaška is handled inside pickupHere()
   if (h === H_SHRINE) {
     G.map.hazard[idx(x, y)] = H_NONE;
     if (RNG.chance(0.5)) { p.maxHp += 3; p.hp += 3; log('Kaplnka ťa požehnala: +3 max. životy! / The shrine blesses you.', 'g'); }
@@ -2446,6 +2510,10 @@ function show(id) {
   // behind them so they do not ghost through the translucent overlay.
   const fullScreen = id === 'titleScreen' || id === 'howtoScreen' || id === 'deathScreen' || id === 'victoryScreen';
   ['hud', 'logWrap'].forEach(k => { const el = $(k); if (el) el.style.display = fullScreen ? 'none' : ''; });
+  if (id === 'titleScreen') {
+    const cont = $('btnContinue');
+    if (cont) cont.style.display = hasSavedRun() ? '' : 'none';
+  }
   const board = $('board');
   if (board) board.style.display = id === 'titleScreen' || id === 'howtoScreen' ? 'none' : '';
 }
@@ -2500,7 +2568,7 @@ function updateHud() {
 function renderLog() {
   const ul = $('log');
   const last = (G.logs || []).slice(-8);
-  ul.innerHTML = last.map(l => `<li class="${l.c}">${l.t}</li>`).join('');
+  ul.innerHTML = last.map(l => `<li class="${escHtml(l.c)}">${escHtml(l.t)}</li>`).join('');
 }
 
 /* ── Level-up: Jánošík's ghost offers three gifts ──────────────────────── */
@@ -2577,7 +2645,7 @@ function summaryHtml(s) {
     `<div class="stat"><span class="dim">Dukáty / Ducats</span><span class="hi">${s.gold}</span></div>` +
     `<div class="stat"><span class="dim">Ťahy / Turns</span><span class="hi">${s.turns}</span></div>` +
     `<div class="stat"><span class="dim">Objavené siene / Rooms found</span><span class="hi">${s.explored}</span></div>` +
-    `<div class="stat"><span class="dim">Seed</span><span class="hi">${s.seed}</span></div>`;
+    `<div class="stat"><span class="dim">Seed</span><span class="hi">${escHtml(s.seed)}</span></div>`;
 }
 function renderDeath() {
   const s = runStats();
@@ -2681,8 +2749,12 @@ function onKey(e) {
     return;
   }
   if (G.state === 'levelup') return;              // must click a gift
-  if (G.state === 'shop' || G.state === 'inv') {
+  if (G.state === 'shop') {
     if (k === 'i' || k === 'I') { closeOverlays(); }
+    return;
+  }
+  if (G.state === 'inv') {
+    if (k === 'i' || k === 'I') { closeInv(); }
     return;
   }
   if (G.state !== 'play') return;
@@ -2691,7 +2763,7 @@ function onKey(e) {
   switch (k) {
     case ' ': e.preventDefault(); waitTurn(); break;
     case 'f': case 'F': if (throwValaska()) endTurn(1); break;
-    case 'i': case 'I': G.state = 'inv'; renderInventory(); show('invScreen'); break;
+    case 'i': case 'I': invFromPause = false; G.state = 'inv'; renderInventory(); show('invScreen'); break;
     case 'g': case 'G': if (pickupHere()) endTurn(1); break;
     case '>': descend(); break;
     case '<': ascend(); break;
@@ -2716,11 +2788,24 @@ function togglePause() {
   if (G.state === 'play') { G.state = 'pause'; renderPause(); show('pauseScreen'); }
   else if (G.state === 'pause') { G.state = 'play'; hideAll(); render(); }
 }
+let invFromPause = false;
 function closeOverlays() {
+  invFromPause = false;
   hideAll();
   G.state = 'play';
   updateHud();
   render();
+}
+/* Closing the pack that was opened from the pause menu returns to the pause menu. */
+function closeInv() {
+  if (invFromPause) {
+    invFromPause = false;
+    G.state = 'pause';
+    renderPause();
+    show('pauseScreen');
+  } else {
+    closeOverlays();
+  }
 }
 
 /* Mouse: click a tile to step toward it (two clicks = two steps). */
@@ -2847,12 +2932,21 @@ function wireUi() {
   $('btnHowTo').onclick = () => { G.state = 'howto'; show('howtoScreen'); };
   $('btnHowToBack').onclick = () => { if (G.player && !G.over) { G.state = 'pause'; renderPause(); show('pauseScreen'); } else { G.state = 'title'; show('titleScreen'); } };
   $('btnResume').onclick = () => togglePause();
-  $('btnPauseInv').onclick = () => { G.state = 'inv'; renderInventory(); show('invScreen'); };
+  $('btnPauseInv').onclick = () => { invFromPause = true; G.state = 'inv'; renderInventory(); show('invScreen'); };
   $('btnPauseHow').onclick = () => show('howtoScreen');
   $('btnEasy').onclick = () => { G.easy = !G.easy; renderPause(); updateHud(); log(`Ľahký režim ${G.easy ? 'ZAP' : 'VYP'} / Easy mode ${G.easy ? 'ON' : 'OFF'}.`, 'sys'); };
   $('btnMute').onclick = () => toggleMute();
   $('btnQuit').onclick = () => startNewGame('');
-  $('btnInvClose').onclick = () => closeOverlays();
+  $('btnInvClose').onclick = () => closeInv();
+
+  /* touch bar — same actions as the keyboard shortcuts */
+  const touchPlay = (fn) => () => { if (G.state === 'play' && !G.over) fn(); };
+  $('tWait').onclick = touchPlay(() => waitTurn());
+  $('tThrow').onclick = touchPlay(() => { if (throwValaska()) endTurn(1); });
+  $('tUp').onclick = touchPlay(() => ascend());
+  $('tDown').onclick = touchPlay(() => descend());
+  $('tInv').onclick = () => { if (G.state === 'play') { invFromPause = false; G.state = 'inv'; renderInventory(); show('invScreen'); } };
+  $('tPause').onclick = () => { if (G.state === 'play' || G.state === 'pause') togglePause(); };
   $('btnShopClose').onclick = () => closeOverlays();
   $('btnRoll').onclick = () => rollDice();
   $('btnRetry').onclick = () => startNewGame('');

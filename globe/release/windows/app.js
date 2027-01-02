@@ -1659,6 +1659,7 @@ function upStopISS(){
   upIssGroup.visible=false;
   if(upIssTimer){clearInterval(upIssTimer);upIssTimer=null;}
   upIssNext=0;upIssTrailPts=[];
+  document.getElementById('btn-iss')?.classList.remove('active');
 }
 
 // ============================================================
@@ -2029,16 +2030,22 @@ function upLoadUrl(){
   }
   const g=p.get('g');
   if(g!==null&&isFinite(parseFloat(g))){
-    autoRo=false;
     gG.rotation.y=parseFloat(g);
-    btnRot.classList.remove('active');
   }
+  let rotateBit=null;
   const l=p.get('l');
   if(l&&l.length>=UP_LAYER_ORDER.length){
     UP_LAYER_ORDER.forEach((k,i)=>{
-      if(k==='rotate')return;
+      if(k==='rotate'){ rotateBit=(l[i]==='1'); return; }
       upApplyLayer(k,l[i]==='1');
     });
+  }
+  if(rotateBit!==null){
+    autoRo=rotateBit;
+    btnRot.classList.toggle('active',autoRo);
+  } else if(g!==null&&isFinite(parseFloat(g))){
+    autoRo=false;
+    btnRot.classList.remove('active');
   }
   return true;
 }

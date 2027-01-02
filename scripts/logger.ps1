@@ -71,8 +71,20 @@ while ($true) {
     try {
         $reply = Test-Connection -ComputerName $DnsServer -Count 1 -ErrorAction Stop
         if ($reply) {
-            $pingTime = $reply.ResponseTime
-            Log-PingResult -status "Dostupné" -pingTime $pingTime
+            # Windows PowerShell 5.1 exposes ResponseTime; PowerShell 7 exposes Status + Latency
+            $pingTime = $null
+            if ($reply.PSObject.Properties.Name -contains 'ResponseTime') {
+                $pingTime = $reply.ResponseTime
+            } elseif ($reply.PSObject.Properties.Name -contains 'Status') {
+                if ($reply.Status -eq 'Success') { $pingTime = $reply.Latency }
+            } elseif ($reply.PSObject.Properties.Name -contains 'Latency') {
+                $pingTime = $reply.Latency
+            }
+            if ($null -ne $pingTime -and "$pingTime" -ne '') {
+                Log-PingResult -status "Dostupné" -pingTime $pingTime
+            } else {
+                Log-PingResult -status "Nedostupné" -pingTime "N/A"
+            }
         } else {
             Log-PingResult -status "Nedostupné" -pingTime "N/A"
         }

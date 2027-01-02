@@ -10,11 +10,16 @@ A personal static website hosted with GitHub Pages. It contains browser-based to
 
 - `index.html` — Main landing page with navigation, project cards and the live GitHub repository list
 - `style.css` / `cfg.css` — Main stylesheets
-- `title.js` — Shared title and page utilities
+- `title.js` — Shared title typewriter effect (re-reads the title when the language changes)
 - `indexold.html` — Preserved older version of the website
 - `logo.svg`, `logo-mark.svg`, `logo.png` — Site branding assets
 - `robots.txt` — Search engine crawling rules
 - `assets/` — Shared project assets
+- `i18n/` — Client-side language support used by `index.html` and `games/index.html`
+  - `i18n/locales.js` — dictionaries for English, Slovenčina, Čeština, Polski, Magyar, Deutsch, Français, Español, Italiano and Русский
+  - `i18n/i18n.js` — engine: detects the language (`?lang=`, `localStorage`, `navigator.languages`), applies translations, builds the language picker, exposes `window.I18n`
+  - `i18n/i18n.css` — language picker styling
+  - Mark up text with `data-i18n="key"` (`data-i18n-attr="title:key"` for attributes); dynamic scripts call `I18n.t('key')`
 
 ## Tools and utilities
 
@@ -86,8 +91,8 @@ The landing page includes a **GitHub Projects** section that lists every public 
 
 ## School projects and experiments
 
-- `hviezodlavov/` — Slovak school project about Pavol Országh Hviezdoslav
-  - Biography and historical information
+- `hviezodlavov/` — Slovak school project about the village Hviezdoslavov (named after Pavol Országh Hviezdoslav)
+  - Village history (`historia.html`) with a portrait/statue and historical information
   - `Podháj`, gardens and local-place pages
   - Photo gallery and local styles/scripts
 - `alepth-0/` — Three.js visualisation of countable infinity (ℵ₀)

@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Games — BlackAngelSK</title>
-    <meta name="description" content="Game guides, builds, and interactive experiments by BlackAngelSK.">
+    <title data-i18n="games.title">Games — BlackAngelSK</title>
+    <meta name="description" content="Game guides, builds, and interactive experiments by BlackAngelSK." data-i18n-attr="content:games.meta.description">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="Games — BlackAngelSK">
+    <meta property="og:title" content="Games — BlackAngelSK" data-i18n-attr="content:games.title">
     <meta property="og:description" content="Game guides, builds, and interactive experiments.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://blackangelsk.github.io/games/">
@@ -15,65 +15,71 @@
 
     <link rel="icon" href="../logo-mark.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../i18n/i18n.css">
+    <script src="../i18n/locales.js" defer></script>
+    <script src="../i18n/i18n.js" defer></script>
 </head>
 <body>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <a href="#main-content" class="skip-link" data-i18n="nav.skip">Skip to main content</a>
 
     <header>
         BlackAngelSK.github.io
-        <nav class="nav-tabs" aria-label="Main navigation">
-            <a href="/" class="nav-tab">Home</a>
-            <a href="/games/" class="nav-tab nav-tab--active">Games</a>
-            <a href="/usefull_tools/tools.html" class="nav-tab">Tools</a>
+        <nav class="nav-tabs" aria-label="Main navigation" data-i18n-attr="aria-label:nav.label">
+            <a href="../" class="nav-tab" data-i18n="nav.home">Home</a>
+            <a href="./" class="nav-tab nav-tab--active" data-i18n="nav.games">Games</a>
+            <a href="../usefull_tools/tools.html" class="nav-tab" data-i18n="nav.tools">Tools</a>
         </nav>
+        <div class="lang-switcher" data-lang-switcher>
+            <span class="lang-switcher__icon" aria-hidden="true">🌐</span>
+        </div>
     </header>
 
     <main id="main-content" class="container">
         <section class="hero">
-            <h1>Games</h1>
-            <p class="hero-tagline">Guides &bull; Builds &bull; Interactive Experiments</p>
+            <h1 data-i18n="games.hero.title">Games</h1>
+            <p class="hero-tagline" data-i18n="games.hero.tagline">Guides &bull; Builds &bull; Interactive Experiments</p>
         </section>
 
         <div class="card-grid">
             <article class="card">
-                <span class="card-category">Gaming</span>
+                <span class="card-category" data-i18n="cat.gaming">Gaming</span>
                 <h2>Team Fortress 2</h2>
-                <p>Mann vs Machine strategy guide — buy orders, class tips & wave breakdowns.</p>
-                <a href="../ft2/tf2.html" class="link-button">MvM Guide</a>
+                <p data-i18n="game.tf2.desc">Mann vs Machine strategy guide — buy orders, class tips & wave breakdowns.</p>
+                <a href="../ft2/tf2.html" class="link-button" data-i18n="game.tf2.btn">MvM Guide</a>
             </article>
             <article class="card">
-                <span class="card-category">Gaming</span>
+                <span class="card-category" data-i18n="cat.gaming">Gaming</span>
                 <h2>Payday 2</h2>
-                <p>Heist builds, skill trees & loadout ideas for every play-style.</p>
-                <a href="../payday-2/index.html" class="link-button">View Builds</a>
+                <p data-i18n="game.payday.desc">Heist builds, skill trees & loadout ideas for every play-style.</p>
+                <a href="../payday-2/index.html" class="link-button" data-i18n="game.payday.btn">View Builds</a>
             </article>
             <article class="card">
-                <span class="card-category">Interactive</span>
+                <span class="card-category" data-i18n="cat.interactive">Interactive</span>
                 <h2>Game of Life</h2>
-                <p>Conway's Game of Life — draw cells, run the simulation, explore classic patterns.</p>
-                <a href="../game-of-life/index.html" class="link-button">Play</a>
+                <p data-i18n="game.gol.desc">Conway's Game of Life — draw cells, run the simulation, explore classic patterns.</p>
+                <a href="../game-of-life/index.html" class="link-button" data-i18n="game.gol.btn">Play</a>
             </article>
             <article class="card">
-                <span class="card-category">Roguelike</span>
+                <span class="card-category" data-i18n="cat.roguelike">Roguelike</span>
                 <h2>Zbojník</h2>
-                <p>Slovenská rozprávková roguelike — five zones from the Danube to the summit of Kriváň. Turn-based, procedurally generated, permadeath.</p>
-                <a href="../rogue-like-game/zbojnik.html" class="link-button">Play</a>
+                <p data-i18n="game.zbojnik.desc">Slovenská rozprávková roguelike — five zones from the Danube to the summit of Kriváň. Turn-based, procedurally generated, permadeath.</p>
+                <a href="../rogue-like-game/zbojnik.html" class="link-button" data-i18n="game.zbojnik.btn">Play</a>
             </article>
             <article class="card">
-                <span class="card-category">Arcade</span>
+                <span class="card-category" data-i18n="cat.arcade">Arcade</span>
                 <h2>Space Invaders</h2>
-                <p>Classic alien shooter — defend Earth, destroy waves, chase the high score.</p>
-                <a href="../space-invaders/index.html" class="link-button">Play</a>
+                <p data-i18n="game.invaders.desc">Classic alien shooter — defend Earth, destroy waves, chase the high score.</p>
+                <a href="../space-invaders/index.html" class="link-button" data-i18n="game.invaders.btn">Play</a>
             </article>
         </div>
 
         <noscript>
-            <p>JavaScript is disabled — some interactive features may not work.</p>
+            <p data-i18n="games.noscript">JavaScript is disabled — some interactive features may not work.</p>
         </noscript>
     </main>
 
     <footer>
-        &copy; 2026 BlackAngelSK. All Rights Reserved.
+        <span data-i18n="footer.copy">&copy; 2026 BlackAngelSK. All Rights Reserved.</span>
     </footer>
 </body>
 </html>

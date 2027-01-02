@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
+    <link rel="icon" href="../logo-mark.svg" type="image/svg+xml">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Video Watermark Editor</title>
@@ -641,6 +642,7 @@
        filterBrightness, filterContrast, filterSaturate, filterHue, filterBlur, timeline].forEach(updateSliderTrack);
     }
     updateOutputs();
+    renderFrame();   // paint the placeholder + default watermark before any input event
 
     // Text-related sliders -> render even without video
     [wmOpacity, wmSize, wmRotation, wmStrokeWidth, wmShadowBlur].forEach(el => {
@@ -874,22 +876,23 @@
         const textW = metrics.width;
         const textH = size;
 
-        // Determine position — scale custom position for export canvas size
+        // Determine position — custom positions are the text centre, presets give the box's left/bottom anchor
         let pos;
         if (wmPosition.value === 'custom' && customTextPos) {
           const scX = w / previewCanvas.width;
           const scY = h / previewCanvas.height;
           pos = { x: customTextPos.x * scX, y: customTextPos.y * scY };
         } else {
-          pos = getPosCoords(wmPosition.value, w, h, textW, textH);
+          const anchor = getPosCoords(wmPosition.value, w, h, textW, textH);
+          pos = { x: anchor.x + textW / 2, y: anchor.y - textH / 2 };
         }
         pos.x += animOffsets.offsetX;
         pos.y += animOffsets.offsetY;
 
         // Rotation around center of text
         const rot = Number(wmRotation.value);
-        const cx = pos.x - textW / 2;
-        const cy = pos.y - textH / 2;
+        const cx = pos.x;
+        const cy = pos.y;
 
         // Store bounds for hit-testing (in canvas coords, unrotated center)
         textBounds = { x: pos.x, y: pos.y, w: textW, h: textH, cx: cx, cy: cy, rot: rot };
@@ -1142,11 +1145,11 @@
             wmPosition.value = 'custom';
             // Initialize custom pos from current position
             if (!customTextPos) {
-              customTextPos = { x: textBounds.x, y: textBounds.y };
+              customTextPos = { x: textBounds.cx, y: textBounds.cy };
             }
           }
           if (!customTextPos) {
-            customTextPos = { x: textBounds.x, y: textBounds.y };
+            customTextPos = { x: textBounds.cx, y: textBounds.cy };
           }
           dragOffset.x = pos.x - textBounds.cx;
           dragOffset.y = pos.y - textBounds.cy;
@@ -1166,8 +1169,8 @@
       const pos = getCanvasMousePos(e);
 
       if (isDraggingLogo && customLogoPos) {
-        customLogoPos.x = pos.x - logoDragOffset.x + (logoBounds ? logoBounds.w / 2 : 0);
-        customLogoPos.y = pos.y - logoDragOffset.y + (logoBounds ? logoBounds.h / 2 : 0);
+        customLogoPos.x = pos.x - logoDragOffset.x;
+        customLogoPos.y = pos.y - logoDragOffset.y;
         renderFrame();
         return;
       }
@@ -1184,8 +1187,8 @@
       }
 
       if (isDraggingText && customTextPos) {
-        customTextPos.x = pos.x - dragOffset.x + (textBounds ? textBounds.w / 2 : 0);
-        customTextPos.y = pos.y - dragOffset.y + (textBounds ? textBounds.h / 2 : 0);
+        customTextPos.x = pos.x - dragOffset.x;
+        customTextPos.y = pos.y - dragOffset.y;
         renderFrame();
         return;
       }
@@ -1300,19 +1303,28 @@
 
           await new Promise((resolve) => {
             let stopped = false;
+            function finish() {
+              if (stopped) return;
+              stopped = true;
+              clearTimeout(safety);
+              hiddenVideo.removeEventListener('ended', finish);
+              resolve();
+            }
             function onFrame(now, metadata) {
               if (stopped) return;
               mediaTimes.push(metadata.mediaTime);
               const elapsed = mediaTimes.length > 1
                 ? mediaTimes[mediaTimes.length - 1] - mediaTimes[0]
                 : 0;
-              if (mediaTimes.length >= maxFrames || elapsed >= maxDuration || exportCancelled) {
-                stopped = true;
-                resolve();
+              const atEnd = hiddenVideo.duration && hiddenVideo.currentTime >= hiddenVideo.duration - 0.05;
+              if (mediaTimes.length >= maxFrames || elapsed >= maxDuration || exportCancelled || atEnd) {
+                finish();
               } else {
                 rVfcId = hiddenVideo.requestVideoFrameCallback(onFrame);
               }
             }
+            const safety = setTimeout(finish, 9000);
+            hiddenVideo.addEventListener('ended', finish);
             rVfcId = hiddenVideo.requestVideoFrameCallback(onFrame);
             hiddenVideo.play();
           });
@@ -1575,6 +1587,25 @@
       showToast('Jumped to trim start', 'info');
     });
 
+    /* Typing directly into the Start / End time fields */
+    function applyTrimInputs() {
+      if (!videoLoaded) return;
+      const dur = hiddenVideo.duration || 0;
+      const s = parseTime(trimStart.value);
+      const e = parseTime(trimEnd.value);
+      trimStartTime = isFinite(s) ? Math.max(0, Math.min(dur, s)) : 0;
+      trimEndTime = isFinite(e) ? Math.max(0, Math.min(dur, e)) : 0;
+      if (trimEndTime > 0 && trimEndTime <= trimStartTime) {
+        trimEndTime = 0;                 // end before start → treat as “no end”
+        trimEnd.value = '';
+      }
+      if (isFinite(s)) trimStart.value = formatTime(trimStartTime);
+      if (isFinite(e) && trimEndTime > 0) trimEnd.value = formatTime(trimEndTime);
+      updateTrimDisplay();
+    }
+    trimStart.addEventListener('change', applyTrimInputs);
+    trimEnd.addEventListener('change', applyTrimInputs);
+
     function updateTrimDisplay() {
       if (trimEndTime > 0 && trimEndTime > trimStartTime) {
         trimInfoDisplay.style.display = '';
@@ -1602,8 +1633,15 @@
       for (const a of arguments) { r.set(a, o); o += a.byteLength; }
       return r;
     }
+    function _ebmlId(id) {
+      /* element IDs are already length-prefixed (vint) values — write the bytes as-is */
+      if (id < 0x100) return new Uint8Array([id]);
+      if (id < 0x10000) return new Uint8Array([(id >> 8) & 0xFF, id & 0xFF]);
+      if (id < 0x1000000) return new Uint8Array([(id >> 16) & 0xFF, (id >> 8) & 0xFF, id & 0xFF]);
+      return new Uint8Array([(id >>> 24) & 0xFF, (id >> 16) & 0xFF, (id >> 8) & 0xFF, id & 0xFF]);
+    }
     function _ebmlEl(id, data) {
-      return _ebmlConcat(_ebmlVint(id), _ebmlVint(data.byteLength), data);
+      return _ebmlConcat(_ebmlId(id), _ebmlVint(data.byteLength), data);
     }
     function _ebmlUInt(id, value) {
       if (value === 0) return _ebmlEl(id, new Uint8Array([0]));
@@ -1624,13 +1662,13 @@
     function buildWebMFromChunks(encodedChunks, width, height, fps) {
       const timecodeScale = 1000000; // 1ms
       const durationMs = encodedChunks.length > 0
-        ? Math.round(encodedChunks[encodedChunks.length - 1].timestamp / 1000000)
+        ? Math.round(encodedChunks[encodedChunks.length - 1].timestamp / 1000)   /* µs → ms */
         : 0;
 
       // EBML Header
       const ebmlHeader = _ebmlEl(0x1A45DFA3, _ebmlConcat(
         _ebmlUInt(0x4286, 1), _ebmlUInt(0x42F7, 1), _ebmlUInt(0x42F2, 4), _ebmlUInt(0x42F3, 8),
-        _ebmlStr(0x4282, 'webm'), _ebmlUInt(0x4287, 4), _ebmlUInt(0x4285, 4)
+        _ebmlStr(0x4282, 'webm'), _ebmlUInt(0x4287, 2), _ebmlUInt(0x4285, 2)
       ));
 
       // Video track
@@ -1639,7 +1677,7 @@
         _ebmlStr(0x86, 'V_VP8'),
         _ebmlEl(0xE0, _ebmlConcat(
           _ebmlUInt(0xB0, width), _ebmlUInt(0xBA, height),
-          _ebmlFloat(0x54B0, 1), _ebmlFloat(0x54BA, 1)
+          _ebmlUInt(0x54B0, width), _ebmlUInt(0x54BA, height)
         ))
       ));
 
@@ -1647,7 +1685,7 @@
       const info = _ebmlEl(0x1549A966, _ebmlConcat(
         _ebmlUInt(0x2AD7B1, timecodeScale),
         _ebmlStr(0x4D80, 'BlackAngel'),
-        _ebmlUInt(0x4461, durationMs)
+        _ebmlFloat(0x4489, durationMs)   /* Duration (float in timecode-scale units) */
       ));
 
       // Tracks
@@ -1658,10 +1696,10 @@
       const clusters = [];
       for (let ci = 0; ci < encodedChunks.length; ci += framesPerCluster) {
         const clusterChunks = encodedChunks.slice(ci, ci + framesPerCluster);
-        const clusterTimecodeMs = Math.round(clusterChunks[0].timestamp / 1000000);
+        const clusterTimecodeMs = Math.round(clusterChunks[0].timestamp / 1000);   /* µs → ms */
         const simpleBlocks = [];
         for (const c of clusterChunks) {
-          const relMs = Math.round(c.timestamp / 1000000) - clusterTimecodeMs;
+          const relMs = Math.round(c.timestamp / 1000) - clusterTimecodeMs;
           const trackNum = _ebmlVint(1);
           const tc = new Uint8Array(2);
           tc[0] = (relMs >> 8) & 0xFF; tc[1] = relMs & 0xFF;
@@ -1876,7 +1914,7 @@
           let promiseResolved = false;
           let resolvePromise;
 
-          const expectedWallMs = duration / playbackSpeedVal * 1000 + 30000;
+          const expectedWallMs = duration * 1000 + 30000;
           const safetyTimeout = setTimeout(() => {
             if (!promiseResolved) { hiddenVideo.pause(); promiseResolved = true; progressFill.style.width = '100%'; resolvePromise(); }
           }, expectedWallMs * 2 + 10000);
@@ -1886,11 +1924,10 @@
           };
           hiddenVideo.addEventListener('ended', onEnded);
 
-          hiddenVideo.playbackRate = playbackSpeedVal;
+          hiddenVideo.playbackRate = 1;   // MediaRecorder records in real time — output duration must match the source
           hiddenVideo.play();
 
-          // Use interval-based capture for faster export
-          const captureInterval = 1000 / (targetFps * playbackSpeedVal);
+          const captureInterval = 1000 / targetFps;
           const interval = setInterval(() => {
             if (promiseResolved) return;
             if (exportCancelled || hiddenVideo.currentTime >= exportEnd || hiddenVideo.ended || hiddenVideo.paused) {

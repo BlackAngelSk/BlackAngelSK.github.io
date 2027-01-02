@@ -197,12 +197,9 @@ BASE_MAPS.forEach(b => {
 });
 setBaseMap(baseMapId);
 
-/* ── Map Label Languages ─────────────────────────── */
+/* ── Map Labels overlay (CARTO has no per-language label tiles, so this is an on/off toggle) ── */
 const LANGUAGES = [
     { code: 'EN', flag: '🇬🇧', url: 'https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', max: 19, attr: '© CARTO © OSM' },
-    { code: 'SK', flag: '🇸🇰', url: 'https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', max: 19, attr: '© CARTO © OSM' },
-    { code: 'DE', flag: '🇩🇪', url: 'https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', max: 19, attr: '© CARTO © OSM' },
-    { code: 'JP', flag: '🇯🇵', url: 'https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', max: 19, attr: '© CARTO © OSM' },
     { code: 'OFF', flag: '🚫', url: '', max: 19, attr: '' }
 ];
 let langIdx = -1;
@@ -1203,7 +1200,7 @@ function placeLabel() {
     if (!text || !S.labelLatLng) { hideLabelInput(); return; }
     const icon = L.divIcon({
         className: '',
-        html: '<div class="label-marker" style="border-color:' + S.color + ';color:#ffffff">' + escapeHtml(text) + '</div>',
+        html: '<div class="label-marker" style="border-color:' + escapeHtml(S.color) + ';color:#ffffff">' + escapeHtml(text) + '</div>',
         iconSize: null, iconAnchor: [0, 0]
     });
     const m = L.marker(S.labelLatLng, { icon, interactive: true }).addTo(map);
@@ -1225,7 +1222,12 @@ function placeFire(e) {
     storeAnnotation(marker, 'fire', [e.latlng.lat, e.latlng.lng]);
 }
 function escapeHtml(s) {
-    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+/* Only accept plain hex colours — imported/share-link data must not reach HTML raw. */
+function safeColor(c, fallback) {
+    const v = String(c == null ? '' : c).trim();
+    return /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : (fallback || '#ff0000');
 }
 
 labelOkBtn.addEventListener('click', placeLabel);
@@ -2440,7 +2442,7 @@ function parseGeoJSONForPreview(data) {
                 id: idx + '_' + parsed.length,
                 name: p.text || p.name || p.label || (g.type === 'LineString' ? 'Line #' + (parsed.length + 1) : 'Pin #' + (parsed.length + 1)),
                 type: p.type || (g.type === 'Point' ? (p.text ? 'label' : 'marker') : 'polyline'),
-                color: p.color || '#ff0000',
+                color: safeColor(p.color, '#ff0000'),
                 weight: p.weight || 3,
                 dashStyle: p.dashStyle || 'solid',
                 geometryType: g.type,
@@ -2488,7 +2490,7 @@ function renderPreview(features) {
                 div.className = 'preview-item';
                 div.dataset.folder = folderName;
                 div.innerHTML = '<input type="checkbox" data-idx="' + g.idx + '"' + (g.feat.checked ? ' checked' : '') + '>'
-                    + '<span class="preview-item-color" style="background:' + g.feat.color + '"></span>'
+                    + '<span class="preview-item-color" style="background:' + escapeHtml(g.feat.color) + '"></span>'
                     + '<span class="preview-item-label">' + escapeHtml(g.feat.name) + '</span>'
                     + '<span class="preview-item-type">' + g.feat.geometryType + '</span>';
                 div.querySelector('input').addEventListener('change', e => {
@@ -2506,7 +2508,7 @@ function renderPreview(features) {
             const div = document.createElement('div');
             div.className = 'preview-item';
             div.innerHTML = '<input type="checkbox" data-idx="' + i + '"' + (f.checked ? ' checked' : '') + '>'
-                + '<span class="preview-item-color" style="background:' + f.color + '"></span>'
+                + '<span class="preview-item-color" style="background:' + escapeHtml(f.color) + '"></span>'
                 + '<span class="preview-item-label">' + escapeHtml(f.name) + '</span>'
                 + '<span class="preview-item-type">' + f.geometryType + '</span>';
             div.querySelector('input').addEventListener('change', e => {
@@ -2622,7 +2624,7 @@ function buildFeatureAnnotation(f, locked) {
         if (f.type === 'label') {
             const icon = L.divIcon({
                 className: '',
-                html: '<div class="label-marker" style="border-color:' + f.color + ';color:#ffffff">' + escapeHtml(text) + '</div>',
+                html: '<div class="label-marker" style="border-color:' + escapeHtml(f.color) + ';color:#ffffff">' + escapeHtml(text) + '</div>',
                 iconSize: null, iconAnchor: [0, 0]
             });
             const mk = L.marker(latlng, { icon, interactive: true });
@@ -3820,6 +3822,7 @@ document.addEventListener('keydown', e => {
     /* Ctrl+Z / Ctrl+Y undo/redo */
     if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
     if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;   /* leave browser shortcuts alone */
     switch (e.key) {
         case 'Escape':
             if (!$('#proxy-modal').classList.contains('hidden')) { closeProxyModal(); break; }
@@ -5163,7 +5166,7 @@ function applyAnnName(a) {
         if (a.type === 'label' && a.layer.setIcon) {
             a.layer.setIcon(L.divIcon({
                 className: '',
-                html: '<div class="label-marker" style="border-color:' + a.color + ';color:#ffffff">' + escapeHtml(txt) + '</div>',
+                html: '<div class="label-marker" style="border-color:' + escapeHtml(a.color) + ';color:#ffffff">' + escapeHtml(txt) + '</div>',
                 iconSize: null, iconAnchor: [0, 0]
             }));
         } else if (txt && a.layer.bindTooltip) {

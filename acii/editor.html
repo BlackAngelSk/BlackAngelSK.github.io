@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <link rel="icon" href="../logo-mark.svg" type="image/svg+xml">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASCII Studio</title>
@@ -111,7 +112,15 @@
     padding:7px 14px; border-radius:8px; opacity:0; transition:.18s; pointer-events:none; z-index:50;
   }
   #toast.show{opacity:1; transform:translate(-50%,0)}
-  @media (max-width:820px){ main{grid-template-columns:46px 1fr} #panel{display:none} }
+  #panelToggle{display:none; background:var(--panel2); color:var(--fg); border:1px solid var(--line);
+    border-radius:6px; padding:4px 9px; cursor:pointer; font:inherit; font-size:14px}
+  @media (max-width:820px){
+    main{grid-template-columns:46px 1fr}
+    #panel{display:none; position:fixed; top:0; right:0; bottom:0; width:min(86vw,320px); z-index:40;
+      box-shadow:-12px 0 30px rgba(0,0,0,.6); border-left:1px solid var(--line)}
+    #panel.open{display:flex}
+    #panelToggle{display:inline-block}
+  }
 </style>
 </head>
 <body>
@@ -120,6 +129,7 @@
   <div class="logo">ASCII <span>Studio</span></div>
   <div class="badge" id="toolBadge">pencil</div>
   <div class="spacer"></div>
+  <button type="button" id="panelToggle" aria-controls="panel" aria-expanded="false" aria-label="Toggle settings panel" title="Settings">⚙</button>
   <div class="status" id="status">80 × 30</div>
 </header>
 
@@ -600,6 +610,7 @@ document.addEventListener('keydown', e => {
       break;
     default:
       if (mod || e.altKey) return;
+      if (TOOL_KEYS[e.key]) return;   // 1–8 switch tools (handled by the tool-hotkey listener)
       if (e.key.length === 1) {
         e.preventDefault();
         pushHistory();
@@ -636,6 +647,12 @@ document.querySelectorAll('.tool[data-tool]').forEach(b =>
   b.addEventListener('click', () => setTool(b.dataset.tool)));
 $('undoBtn').addEventListener('click', undo);
 $('redoBtn').addEventListener('click', redo);
+
+/* mobile: the right-hand panel becomes an overlay drawer */
+$('panelToggle').addEventListener('click', () => {
+  const open = $('panel').classList.toggle('open');
+  $('panelToggle').setAttribute('aria-expanded', String(open));
+});
 
 /* character palette */
 const PALETTES = [

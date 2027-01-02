@@ -274,9 +274,17 @@ class TranslatorGUI:
         self.log.pack(fill="both", expand=True)
 
     def write(self, msg):
-        self.log.insert(tk.END, msg + "\n")
-        self.log.see(tk.END)
-        self.root.update_idletasks()
+        # worker threads call write() — marshal every Tk call onto the main loop
+        def _do(msg=msg):
+            try:
+                self.log.insert(tk.END, msg + "\n")
+                self.log.see(tk.END)
+            except Exception:
+                pass
+        try:
+            self.root.after(0, _do)
+        except Exception:
+            pass
 
     def load_theme(self):
         """Load saved theme from local file, fallback to default."""
@@ -423,7 +431,7 @@ class TranslatorGUI:
                 rc = proc.wait()
                 if rc != 0:
                     self.write(f"Installation of {pkg} failed (rc={rc}). See output above.")
-                    messagebox.showerror("Install error", f"Failed to install {pkg}. Check log.")
+                    self.root.after(0, lambda p=pkg: messagebox.showerror("Install error", f"Failed to install {p}. Check log."))
                     self.install_btn.config(state="normal")
                     return
 
@@ -434,13 +442,13 @@ class TranslatorGUI:
             missing_after = self._missing_packages()
             if missing_after:
                 self.write(f"Still missing: {', '.join(missing_after)}")
-                messagebox.showwarning("Partial", f"Some packages are still missing: {', '.join(missing_after)}")
+                self.root.after(0, lambda m=', '.join(missing_after): messagebox.showwarning("Partial", f"Some packages are still missing: {m}"))
             else:
                 self.write("All required packages installed.")
-                messagebox.showinfo("Done", "Dependencies installed.")
+                self.root.after(0, lambda: messagebox.showinfo("Done", "Dependencies installed."))
         except Exception as e:
             self.write(f"Installer error: {e}")
-            messagebox.showerror("Install error", str(e))
+            self.root.after(0, lambda m=str(e): messagebox.showerror("Install error", m))
         finally:
             try:
                 self.install_btn.config(state="normal")
@@ -564,7 +572,7 @@ class TranslatorGUI:
                     self.write("✓ Whisper pripravený (device=cpu, compute=int8)")
                 except Exception as e2:
                     self.write(f"Whisper could not be initialized: {e2}")
-                    messagebox.showerror("Whisper error", "Whisper could not be initialized. Please install faster-whisper or check installation.")
+                    self.root.after(0, lambda: messagebox.showerror("Whisper error", "Whisper could not be initialized. Please install faster-whisper or check installation."))
                     try:
                         self.start_btn.config(state="disabled")
                     except Exception:
@@ -589,10 +597,32 @@ class TranslatorGUI:
             self.file_label.config(text=f"{len(files)} súborov")
 
     def start(self):
-        if not self.selected_files:
+        if not self.selected_files or self._processing:
             return
 
+        # set the state on the UI thread so a second click cannot start a parallel run
+        self._processing = True
+        try:
+            self.start_btn.config(state="disabled")
+        except Exception:
+            pass
+
         def task():
+            try:
+                self._run_translation()
+            except Exception as e:
+                self.write(f"! Chyba: {e}")
+                self.root.after(0, lambda m=str(e): messagebox.showerror("Chyba", m))
+            finally:
+                self._processing = False
+                try:
+                    self.root.after(0, lambda: self.start_btn.config(state="normal"))
+                except Exception:
+                    pass
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _run_translation(self):
             raw = self.lang_var.get()
             if " - " in raw:
                 target_code = raw.split(" - ", 1)[0]
@@ -600,14 +630,14 @@ class TranslatorGUI:
                 target_code = raw
 
             if target_code not in NLLB_CODES:
-                messagebox.showerror("Chyba", f"Nepodporovaný jazyk: {target_code}")
+                self.root.after(0, lambda code=target_code: messagebox.showerror("Chyba", f"Nepodporovaný jazyk: {code}"))
                 return
 
             target_nllb = NLLB_CODES[target_code]
 
             total_files = len(self.selected_files)
             if total_files == 0:
-                messagebox.showinfo("Info", "Žiadne súbory na spracovanie")
+                self.root.after(0, lambda: messagebox.showinfo("Info", "Žiadne súbory na spracovanie"))
                 return
 
             # reset timing state and start ETA updates
@@ -624,7 +654,7 @@ class TranslatorGUI:
             self.write("Načítavam NLLB...")
             if not HAS_TRANSFORMERS:
                 self.write("! transformers is not installed. Click 'Install deps' to install required packages.")
-                messagebox.showerror("Chyba", "transformers library is missing. Please install via 'Install deps' first.")
+                self.root.after(0, lambda: messagebox.showerror("Chyba", "transformers library is missing. Please install via 'Install deps' first."))
                 return
             # load NLLB onto the selected device
             nllb_device = "cuda" if (self.device_var.get() or "Auto").lower() in ("auto", "gpu") and (HAS_TORCH and torch is not None and torch.cuda.is_available()) else "cpu"
@@ -635,7 +665,7 @@ class TranslatorGUI:
                 self.write(f"✓ NLLB pripravený (device={nllb_device})")
             except Exception as e:
                 self.write(f"NLLB load failed: {e}")
-                messagebox.showerror("NLLB error", f"Failed to load NLLB model: {e}")
+                self.root.after(0, lambda m=str(e): messagebox.showerror("NLLB error", f"Failed to load NLLB model: {m}"))
                 return
 
             for i, file in enumerate(self.selected_files, 1):
@@ -737,9 +767,7 @@ class TranslatorGUI:
             except Exception:
                 pass
 
-            messagebox.showinfo("Hotovo", "Všetko spracované")
-
-        threading.Thread(target=task, daemon=True).start()
+            self.root.after(0, lambda: messagebox.showinfo("Hotovo", "Všetko spracované"))
 
 
 if __name__ == "__main__":

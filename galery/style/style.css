@@ -1,8 +1,54 @@
+:root {
+    color-scheme: dark;
+}
 
-h1{
-    height: 50px;
-};
 body {
-    background: fixed;
-    background-color: black;
+    margin: 0;
+    padding: 0 16px 32px;
+    background: #000;
+    color: #00ff00;
+    font-family: 'Courier New', monospace;
+    text-align: center;
+}
+
+h1 {
+    font-size: 24px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 24px 0 18px;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.gallery a {
+    display: block;
+    border: 1px solid #00ff00;
+    background: #111;
+    overflow: hidden;
+}
+
+.gallery img {
+    display: block;
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+}
+
+.gallery a:hover img {
+    transform: scale(1.05);
+}
+
+.back {
+    margin: 28px 0 0;
+}
+
+.back a {
+    color: #00ff00;
 }

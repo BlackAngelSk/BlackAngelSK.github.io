@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="../logo-mark.svg" type="image/svg+xml">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Image Converter — BlackAngelSK</title>
@@ -302,6 +303,19 @@
       });
     }
 
+    const usedOutNames = new Set();
+    /* two source files with the same base name would overwrite each other in the ZIP */
+    function uniqueOutName(name) {
+      if (!usedOutNames.has(name)) { usedOutNames.add(name); return name; }
+      const dot = name.lastIndexOf('.');
+      const base = dot > 0 ? name.slice(0, dot) : name;
+      const ext = dot > 0 ? name.slice(dot) : '';
+      let i = 1, candidate;
+      do { candidate = base + '-' + i + ext; i++; } while (usedOutNames.has(candidate));
+      usedOutNames.add(candidate);
+      return candidate;
+    }
+
     async function convertOne(it) {
       const fmt = $('cv-format').value;
       const q = parseInt($('cv-quality').value, 10) / 100;
@@ -338,7 +352,7 @@
         if (!blob) throw new Error('encode failed');
         const base = it.name.replace(/\.[^.]+$/, '');
         const ext = fmt === 'png' ? '.png' : fmt === 'webp' ? '.webp' : '.jpg';
-        it.out = { blob, name: base + ext, size: blob.size };
+        it.out = { blob, name: uniqueOutName(base + ext), size: blob.size };
       } finally {
         dec.close();
       }
@@ -347,6 +361,7 @@
     $('btn-convert').addEventListener('click', async () => {
       hideError();
       if (!items.length) { showError('Add some images first.'); return; }
+      usedOutNames.clear();
       for (let i = 0; i < items.length; i++) {
         setStatus('Converting ' + (i + 1) + '/' + items.length + '...');
         try {

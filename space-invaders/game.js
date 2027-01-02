@@ -23,11 +23,41 @@
     let lastTime = 0;
 
     const keys = {};
+    const SCROLL_KEYS = { Space: 1, ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1 };
     document.addEventListener('keydown', e => {
         keys[e.code] = true;
-        if (e.code === 'Space') e.preventDefault();
+        if (SCROLL_KEYS[e.code]) e.preventDefault();   // don't scroll the page while playing
     });
     document.addEventListener('keyup', e => { keys[e.code] = false; });
+    function clearKeys() { for (const k in keys) keys[k] = false; }
+    window.addEventListener('blur', clearKeys);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clearKeys(); });
+
+    /* touch controls: hold ◀ / ▶ to move, FIRE shoots (also starts a new game) */
+    function bindHold(el, code) {
+        if (!el) return;
+        const down = (e) => { e.preventDefault(); keys[code] = true; el.classList.add('down'); };
+        const up = (e) => { keys[code] = false; el.classList.remove('down'); };
+        el.addEventListener('pointerdown', down);
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointerleave', up);
+        el.addEventListener('pointercancel', up);
+    }
+    bindHold(document.getElementById('btn-left'), 'ArrowLeft');
+    bindHold(document.getElementById('btn-right'), 'ArrowRight');
+    const fireBtn = document.getElementById('btn-fire');
+    if (fireBtn) {
+        fireBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (state === 'title' || state === 'gameover') { startGame(); return; }
+            keys['Space'] = true;
+            fireBtn.classList.add('down');
+        });
+        const fireUp = () => { keys['Space'] = false; fireBtn.classList.remove('down'); };
+        fireBtn.addEventListener('pointerup', fireUp);
+        fireBtn.addEventListener('pointerleave', fireUp);
+        fireBtn.addEventListener('pointercancel', fireUp);
+    }
 
     /* ── Player ──────────────────────────────────────── */
     const PLAYER = { w: 36, h: 20, speed: 220, x: 0, y: 0 }; // px/sec

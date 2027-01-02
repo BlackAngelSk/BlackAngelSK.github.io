@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="../logo-mark.svg" type="image/svg+xml">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PDF Tools — BlackAngelSK</title>
@@ -1186,6 +1187,7 @@
 
     $('wm-run').addEventListener('click', async () => {
       if (!requireActive()) return;
+      hideError();
       try {
         setStatus('Applying watermark...');
         const isImg = $('wm-type').value === 'image';
@@ -1225,9 +1227,13 @@
             if (!isImg) {
               const rad = (angle * Math.PI) / 180;
               const tw = font.widthOfTextAtSize(text, size);
-              // rotate around the text centre so any anchor stays centred
-              const cx = pos[1] === 'c' ? pw / 2 : (pos[1] === 'l' ? m : pw - m);
-              const cy = pos[0] === 't' ? ph - m : (pos[0] === 'm' ? ph / 2 : m);
+              const th = size;
+              const absCos = Math.abs(Math.cos(rad)), absSin = Math.abs(Math.sin(rad));
+              const halfW = (tw / 2) * absCos + (th / 2) * absSin;   // rotated bounding-box half extents
+              const halfH = (tw / 2) * absSin + (th / 2) * absCos;
+              // rotate around the text centre, offset from the page edge by the box half-size
+              const cx = pos[1] === 'c' ? pw / 2 : (pos[1] === 'l' ? m + halfW : pw - m - halfW);
+              const cy = pos[0] === 't' ? ph - m - halfH : (pos[0] === 'm' ? ph / 2 : m + halfH);
               const x = cx - (tw / 2) * Math.cos(rad) + (size * 0.35) * Math.sin(rad);
               const y = cy - (tw / 2) * Math.sin(rad) - (size * 0.35) * Math.cos(rad);
               page.drawText(text, { x, y, size, font, color, opacity, rotate: PL.degrees(angle) });
@@ -1244,7 +1250,7 @@
         const bytes = await out.save();
         downloadBlob(new Blob([bytes], { type: 'application/pdf' }), baseName(active.name, '-watermark.pdf'));
         setStatus('✓ Watermarked — ' + fmtBytes(bytes.length));
-      } catch (e) { setStatus(''); showError('Watermark failed: ' + e.message); }
+      } catch (e) { setStatus(''); showError('Watermark failed: ' + (e && e.message ? e.message : String(e))); }
     });
 
     /* ════════════════════════════════════════════
@@ -1338,6 +1344,7 @@
 
     $('sign-run').addEventListener('click', async () => {
       if (!requireActive()) return;
+      hideError();
       try {
         setStatus('Signing...');
         let sigPng;
@@ -1352,7 +1359,8 @@
         const src = await PL.PDFDocument.load(active.bytes, { ignoreEncryption: true });
         const out = await PL.PDFDocument.create();
         out.registerFontkit(window.fontkit);
-        const img = await out.embedPng(sigPng);
+        const sigIsPng = sigPng[0] === 0x89 && sigPng[1] === 0x50;
+        const img = sigIsPng ? await out.embedPng(sigPng) : await out.embedJpg(sigPng);
         const dateFont = $('sign-date').checked ? await out.embedFont(await getRoboto(), { subset: true }) : null;
         const dateStr = new Date().toLocaleDateString('sk-SK');
 
@@ -1391,7 +1399,7 @@
         const bytes = await out.save();
         downloadBlob(new Blob([bytes], { type: 'application/pdf' }), baseName(active.name, '-signed.pdf'));
         setStatus('✓ Signed — ' + fmtBytes(bytes.length));
-      } catch (e) { setStatus(''); showError('Signing failed: ' + e.message); }
+      } catch (e) { setStatus(''); showError('Signing failed: ' + (e && e.message ? e.message : String(e))); }
     });
 
     /* ════════════════════════════════════════════
@@ -1401,6 +1409,7 @@
 
     $('jpg-run').addEventListener('click', async () => {
       if (!requireActive()) return;
+      hideError();
       try {
         if (!window.JSZip) { showError('ZIP library not loaded — check internet connection.'); return; }
         const scale = parseInt($('jpg-scale').value, 10);
@@ -1433,6 +1442,7 @@
 
     $('shrink-run').addEventListener('click', async () => {
       if (!requireActive()) return;
+      hideError();
       try {
         const dpi = parseInt($('shrink-dpi').value, 10);
         const q = parseInt($('shrink-q').value, 10) / 100;
